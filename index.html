@@ -388,7 +388,7 @@ dialog h2{font-size:24px;letter-spacing:-.03em}
    CONFIGURAÇÃO GERAL
    ========================================================================== */
 const APP_ID = 'treino-pwa';
-const APP_VERSAO = '2.0.0';
+const APP_VERSAO = '2.0.1';
 const CHAVES = {
   plano: 'treino.plano.v1',
   config: 'treino.config.v1',
@@ -2630,24 +2630,33 @@ function evSaude() {
     h('p', { class: 'muted' }, 'Importe a exportação de dados do Zepp para ver sono, rotina de horários e FC de sono ao lado dos treinos. O arquivo é aberto no seu aparelho; só o resumo por noite fica guardado.'), botao(), guia)];
 
   const nts = Object.entries(S.saude.noites).sort(([a], [b]) => a.localeCompare(b)).map(([d, n]) => Object.assign({ d }, n));
-  const ult = nts.slice(-14), ant = nts.slice(-28, -14);
+  // Tudo é contado a partir da ÚLTIMA noite que existe nos dados (não de hoje): importando a cada ~30 dias, a tela mostra o período dos dados.
+  const fimN = nts[nts.length - 1].d, ini14 = somarDias(fimN, -13), ini28 = somarDias(fimN, -27);
+  const ult = nts.filter(x => x.d >= ini14), ant = nts.filter(x => x.d >= ini28 && x.d < ini14);
+  const per = `${fmtData(ini14).slice(0, 5)} a ${fmtData(fimN).slice(0, 5)}`;
   const med = (l, k) => mediaN(l.map(x => x[k]).filter(v => ehNum(v)));
-  const fmtH1 = v => (v == null ? '—' : (v / 60).toFixed(1).replace('.', ','));
+  const fmtH1 = v => (v == null ? '—' : (v / 60).toFixed(1).replace('.', ',') );
   const els = [];
+  const defasado = diasEntre(fimN, hoje());
+  if (defasado > 3) els.push(h('div', { class: 'aviso info' }, h('b', null, `Os dados do Zepp vão até ${fmtData(fimN).slice(0, 5)} (faz ${defasado} dias).`),
+    ' O que aparece aqui é o período do último arquivo importado. Importe um arquivo novo para incluir as noites mais recentes.'));
   const fcU = med(ult, 'f'), fcA = med(ant, 'f');
+  els.push(h('p', { class: 'muted', style: 'margin:0 0 8px' }, `Período dos cartões: ${per} (14 dias). Comparação com os 14 dias anteriores.`));
   els.push(h('div', { class: 'cr-stats' },
-    evStat('Sono (14 noites)', fmtH1(med(ult, 't')), 'h', ant.length ? `antes: ${fmtH1(med(ant, 't'))} h` : ''),
+    evStat('Sono médio', fmtH1(med(ult, 't')), 'h', ant.length ? `antes: ${fmtH1(med(ant, 't'))} h` : `${ult.length} noites com dados`),
     evStat('FC no sono', fcU != null ? String(Math.round(fcU)) : '—', 'bpm', fcA != null ? `antes: ${Math.round(fcA)}` : ''),
     evStat('Dormiu 7h+', `${Math.round((ult.filter(x => x.t >= 420).length / Math.max(1, ult.length)) * 100)}`, '%', `${ult.filter(x => x.t < 360).length} noites < 6h`)));
 
+  const porData = new Map(nts.map(x => [x.d, x]));
+  const dias14 = Array.from({ length: 14 }, (_, i) => somarDias(ini14, i));
   els.push(h('section', { class: 'card' }, h('h2', null, 'Sono por noite'),
-    h('p', { class: 'muted', style: 'margin:0' }, 'Últimas 14 noites, em horas. A noite aparece no dia em que você acordou.'),
-    graficoBarras(ult.map((x, i) => ({ rot: x.d.slice(8), v: x.t, atual: i === ult.length - 1, txt: (x.t / 60).toFixed(1).replace('.', ',') })), { sufixo: ' min' })));
+    h('p', { class: 'muted', style: 'margin:0' }, `${per}, em horas. A noite aparece no dia em que você acordou; dia sem barra = o relógio não registrou.`),
+    graficoBarras(dias14.map((d, i) => { const x = porData.get(d); return { rot: d.slice(8), v: x ? x.t : 0, atual: d === fimN, txt: x ? (x.t / 60).toFixed(1).replace('.', ',') : '' }; }), { sufixo: ' min' })));
 
   // fases
   const tp = med(ult, 'p') || 0, tl = med(ult, 'l') || 0, tr = med(ult, 'r') || 0, tt = tp + tl + tr || 1;
   els.push(h('section', { class: 'card' }, h('h2', null, 'Fases do sono'),
-    h('p', { class: 'muted', style: 'margin:0' }, 'Média das últimas 14 noites.'),
+    h('p', { class: 'muted', style: 'margin:0' }, `Média de ${per}.`),
     [['Profundo', tp], ['Leve', tl], ['REM', tr]].map(([nome, v]) => h('div', { class: 'ev-grupo' }, h('span', null, nome),
       h('div', { class: 'tr' }, h('i', { style: `width:${Math.round((v / tt) * 100)}%` })), h('b', null, `${Math.round((v / tt) * 100)}%`))),
     h('p', { class: 'muted' }, `Profundo ${fmtHoras(tp)} · Leve ${fmtHoras(tl)} · REM ${fmtHoras(tr)}`)));
@@ -2657,7 +2666,7 @@ function evSaude() {
   if (comHora.length >= 3) {
     const dm = comHora.map(x => minDormir(x.i)), am = comHora.map(x => minDormir(x.fe));
     const m1 = mediaN(dm), dp = Math.sqrt(mediaN(dm.map(v => (v - m1) ** 2)));
-    els.push(h('section', { class: 'card' }, h('h2', null, 'Rotina de sono'),
+    els.push(h('section', { class: 'card' }, h('h2', null, 'Rotina de sono'), h('p', { class: 'muted', style: 'margin:0' }, `Média de ${per}.`),
       h('div', { class: 'cr-stats', style: 'grid-template-columns:repeat(3,1fr)' },
         evStat('Dorme às', hmDeMin(m1), '', 'média'), evStat('Acorda às', hmDeMin(mediaN(am)), '', 'média'),
         evStat('Variação', `±${Math.round(dp)}`, 'min', dp <= 30 ? 'horário regular' : dp <= 60 ? 'bem variável' : 'muito variável'))));
@@ -2682,9 +2691,13 @@ function evSaude() {
 
   // passos
   const ps = Object.entries(S.saude.dias || {}).filter(([, v]) => v.s).sort(([a], [b]) => a.localeCompare(b));
-  if (ps.length >= 7) { const u7 = ps.slice(-7);
-    els.push(h('section', { class: 'card' }, h('h2', null, 'Passos por dia'), h('p', { class: 'muted', style: 'margin:0' }, `Média dos últimos 7 dias: ${fmtMil(mediaN(u7.map(([, v]) => v.s)))}`),
-      graficoBarras(u7.map(([d, v], i) => ({ rot: d.slice(8), v: v.s, atual: i === u7.length - 1, txt: (v.s / 1000).toFixed(1).replace('.', ',') })), { sufixo: ' passos' }))); }
+  if (ps.length >= 7) {
+    const fimP = ps[ps.length - 1][0], d7 = Array.from({ length: 14 }, (_, i) => somarDias(fimP, i - 13)), mapa = new Map(ps);
+    const v7 = d7.map(d => mapa.get(d)?.s).filter(Boolean);
+    els.push(h('section', { class: 'card' }, h('h2', null, 'Passos por dia'),
+      h('p', { class: 'muted', style: 'margin:0' }, `${fmtData(d7[0]).slice(0, 5)} a ${fmtData(fimP).slice(0, 5)} · média ${fmtMil(mediaN(v7))} passos por dia`),
+      graficoBarras(d7.map(d => { const v = mapa.get(d)?.s || 0; return { rot: d.slice(8), v, atual: d === fimP, txt: v ? (v / 1000).toFixed(1).replace('.', ',') : '' }; }), { sufixo: ' passos' })));
+  }
 
   els.push(h('section', { class: 'card' }, h('p', { class: 'muted', style: 'margin:0 0 10px' },
     `Dados do Zepp até ${fmtData(S.saude.ate)} · importados em ${fmtData(S.saude.importado_em.slice(0, 10))} · ${nts.length} noites.`), botao(), guia));
@@ -2838,9 +2851,9 @@ function diasSemBackup() {
 }
 function avisoSaude() { // 2.0.0: lembrete mensal para atualizar os dados do Zepp
   if (!S.saude?.importado_em) return null;
-  const d = diasEntre(S.saude.importado_em.slice(0, 10), hoje());
+  const d = diasEntre(S.saude.ate || S.saude.importado_em.slice(0, 10), hoje()); // a partir do último dado, não da data do import
   if (d < 30) return null;
-  return h('div', { class: 'aviso info' }, h('b', null, `Faz ${d} dias que você não atualiza os dados do Zepp.`),
+  return h('div', { class: 'aviso info' }, h('b', null, `Os dados do Zepp têm ${d} dias de atraso.`),
     ' Peça uma exportação nova no Zepp e importe aqui para manter sono e FC em dia.',
     h('button', { type: 'button', class: 'btn-bloco', onclick: () => { UI.evModo = 'saude'; irPara('evolucao'); } }, 'Abrir Saúde'));
 }
