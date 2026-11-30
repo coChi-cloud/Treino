@@ -346,6 +346,72 @@ dialog h2{font-size:24px;letter-spacing:-.03em}
 @keyframes folha{from{transform:translateY(100%)}to{transform:none}}
 @keyframes pisca{50%{filter:brightness(1.8)}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* ==========================================================================
+   2.4.0 — revisão de design: mesma identidade (vidro escuro + laranja), com
+   ritmo de espaçamento único, tipografia em escala e componentes alinhados.
+   ========================================================================== */
+h1{font-size:32px;margin:6px 4px 16px}
+.card{border-radius:24px}
+.card h2{font-size:19px;margin:0 0 6px}
+.card>p.muted,.card>div>p.muted{font-size:14px;line-height:1.45}
+.card>p.muted:last-child{margin-bottom:0}
+.seg button{font-size:15px}
+.sec-tit{margin:22px 6px 10px;font-size:12px;letter-spacing:.1em}
+#main>.sec-tit:first-of-type{margin-top:6px}
+/* números em quadros */
+#main>.cr-stats{margin:0 0 12px}
+.cr-stats{gap:8px}
+.cr-stat{display:flex;flex-direction:column;padding:12px 12px 11px;border-radius:18px;background:var(--vidro);border:1px solid var(--borda);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.cr-stat span{font-size:11.5px;line-height:1.25;letter-spacing:.01em}
+.cr-stat b{margin-top:auto;padding-top:8px;font-size:32px;line-height:1}
+.cr-stat b small{font-size:14px}
+.cr-stat em{margin-top:4px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* gráficos */
+#main>.cr-graf-box{background:var(--vidro);border:1px solid var(--borda);border-radius:24px;padding:18px 16px 12px;margin:0 0 12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 12px 32px rgba(0,0,0,.30)}
+#main>.cr-graf-box>.hist-nome{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.cr-graf-box .g-sub{color:var(--muted);font-size:13px;margin:2px 0 0}
+.cr-area{fill:url(#gArea);stroke:none}
+.cr-dica{font-size:12.5px}
+.ev-barras{height:124px;gap:5px;margin-top:14px}
+.ev-barras .b i{border-radius:4px 4px 1px 1px;background:rgba(255,255,255,.24)}
+.ev-barras .b.atual i{background:var(--vivo)}
+.ev-barras .b em{color:var(--muted);font-size:10.5px}
+.ev-barras .b.atual em{color:var(--txt)}
+.ev-rot{border-top:1px solid rgba(255,255,255,.08);padding-top:6px;margin-top:0}
+.ev-rot span{font-size:10.5px}
+/* topo da tela Hoje: a data é o próprio título (toque para trocar) */
+.topo{margin:4px 4px 14px;align-items:flex-end}
+.topo-data{position:relative;display:block;cursor:pointer;min-width:0}
+.topo-data .titulo{display:flex;align-items:center;gap:6px;font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-top:2px}
+.topo-data .titulo svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.topo-input{position:absolute;inset:0;width:100%;height:100%;min-height:0!important;padding:0;border:0;opacity:0;cursor:pointer}
+.topo-acoes{display:flex;gap:8px;flex:none}
+.topo-acoes button{min-height:40px;padding:0 14px;font-size:14px}
+.chip-semana{min-height:40px}
+.abas .ult{font-size:11.5px}
+.hero h1{font-size:42px;margin-top:0}
+.semana-card .cab{margin-bottom:10px}
+/* Saúde: última noite */
+.noite-v{display:flex;align-items:baseline;gap:12px;margin:4px 0 2px}
+.noite-v b{font-family:var(--num);font-size:60px;font-weight:500;line-height:1;letter-spacing:-.01em}
+.noite-v span{font-size:15px}
+/* Histórico: séries recolhidas por dia */
+.hist-det{margin-top:10px;border-top:1px solid rgba(255,255,255,.06)}
+.hist-det>summary{font-size:14px;color:var(--muted)}
+.hist-det[open]>summary{color:var(--txt)}
+.hist-det .hist-ex:first-of-type{border-top:0;margin-top:0;padding-top:4px}
+.hist-ex{padding:12px 0 2px;margin-top:10px}
+.chips{gap:6px}
+.chip{min-height:40px;padding:6px 12px;border-radius:12px}
+.hist-dia h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hist-dia h3 small{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0}
+/* avisos mais discretos */
+.aviso{border-radius:20px;font-size:14.5px;line-height:1.45}
+.aviso button{width:100%;margin-top:12px}
+/* Ajustes */
+.versao{text-align:center;font-size:13px;color:var(--muted2);margin:18px 0 0}
 </style>
 </head>
 <body>
@@ -389,7 +455,7 @@ dialog h2{font-size:24px;letter-spacing:-.03em}
    CONFIGURAÇÃO GERAL
    ========================================================================== */
 const APP_ID = 'treino-pwa';
-const APP_VERSAO = '2.3.0';
+const APP_VERSAO = '2.4.0';
 const CHAVES = {
   plano: 'treino.plano.v1',
   config: 'treino.config.v1',
@@ -895,19 +961,19 @@ function viewHoje() {
   if (UI.erroGravacao) els.push(h('div', { class: 'aviso erro' }, h('b', null, 'O aparelho recusou salvar dados. '), 'Exporte o backup em Ajustes antes de fechar o app.'));
 
   const [, mes, diaMes] = partes(data);
-  els.push(h('div', { class: 'topo' },
-    h('div', null,
-      h('div', { class: 'sobre' }, ehHoje ? NOMES_DIA[dwData] : `${NOMES_DIA[dwData]} · outra data`),
-      h('div', { class: 'titulo' }, `${diaMes} de ${NOMES_MES[mes - 1]}`)),
-    h('button', { type: 'button', class: 'chip-semana', onclick: () => irPara('ajustes', 'sec-semana') }, `Semana ${semana}/${totalSemanas()}`)));
-
-  const inData = h('input', { type: 'date', value: data, 'aria-label': 'Data do treino' });
+  const inData = h('input', { type: 'date', class: 'topo-input', value: data, 'aria-label': 'Trocar a data do treino' });
+  inData.addEventListener('click', () => { try { inData.showPicker(); } catch { /* o toque já abre */ } });
   inData.addEventListener('change', () => {
     if (!RE_DATA.test(inData.value)) { inData.value = UI.data; return; }
     UI.data = inData.value; UI.dataManual = UI.data !== hoje(); UI.diaId = diaPadrao(UI.data); render();
   });
-  els.push(h('div', { class: 'linha-data' }, inData,
-    !ehHoje && h('button', { type: 'button', onclick: () => { UI.data = hoje(); UI.dataManual = false; UI.diaId = diaPadrao(UI.data); render(); } }, 'Hoje')));
+  els.push(h('div', { class: 'topo' },
+    h('label', { class: 'topo-data' },
+      h('div', { class: 'sobre' }, ehHoje ? `${NOMES_DIA[dwData]} · hoje` : `${NOMES_DIA[dwData]} · outra data`),
+      h('div', { class: 'titulo' }, `${diaMes} de ${NOMES_MES[mes - 1]}`, svg('M6 9l6 6 6-6')), inData),
+    h('div', { class: 'topo-acoes' },
+      !ehHoje && h('button', { type: 'button', onclick: () => { UI.data = hoje(); UI.dataManual = false; UI.diaId = diaPadrao(UI.data); render(); } }, 'Hoje'),
+      h('button', { type: 'button', class: 'chip-semana', onclick: () => irPara('ajustes', 'sec-semana') }, `Semana ${semana}/${totalSemanas()}`))));
 
   const gymDias = diasDoPlano().filter(d => !ehDiaCorrida(d)), corDias = diasDoPlano().filter(ehDiaCorrida);
   const abas = [];
@@ -917,7 +983,7 @@ function viewHoje() {
     h('button', { type: 'button', role: 'tab', class: a.ativo ? 'ativo' : '', 'aria-selected': String(a.ativo),
       onclick: () => { UI.diaId = a.vai.id; render(); } },
       h('span', null, a.rot),
-      h('span', { class: 'ult' }, a.ult ? `Última execução: ${fmtData(a.ult).slice(0, 5)}` : 'Ainda não feito')))));
+      h('span', { class: 'ult' }, a.ult ? `Última: ${fmtData(a.ult).slice(0, 5)}` : 'Ainda não feito')))));
   if (!ehDiaCorrida(dia)) UI.ultGym = dia.id;
   if (!ehDiaCorrida(dia) && gymDias.length > 1) els.push(h('div', { class: 'seg variantes', role: 'tablist', 'aria-label': 'Treino de academia' }, gymDias.map(d =>
     h('button', { type: 'button', role: 'tab', class: d.id === dia.id ? 'ativo' : '', 'aria-selected': String(d.id === dia.id),
@@ -940,7 +1006,6 @@ function viewHoje() {
   const fin = Sessao.finalizadas().filter(o => o.data === data && o.dia === dia.id).pop();
   const emAndamentoAqui = !!sAnd && sAnd.dia === dia.id && sAnd.data === data;
   els.push(h('section', { class: 'card hero' },
-    h('div', { class: 'sobre' }, ehHoje ? 'Hoje' : cap(NOMES_DIA[dwData])),
     h('h1', null, dia.nome),
     dia.local && h('p', { class: 'muted', style: 'margin:0' }, cap(dia.local)),
     h('div', { class: 'hero-chips' },
@@ -948,7 +1013,7 @@ function viewHoje() {
       previstas > 0 && h('span', { class: 'pilula' }, `${previstas} séries`),
       grupos.length > 0 && h('span', { class: 'pilula' }, grupos.slice(0, 3).map(nomeGrupo).join(' · ')),
       noiteDe(data) && h('span', { class: 'pilula' }, `Sono ${fmtHoras(noiteDe(data).t)}`),
-      dia.exercicios.some(x => x.tipo === 'corrida') && h('span', { class: 'pilula' }, corridaDoDia(data, dia.id) ? 'Corrida ✓' : 'Corrida')),
+      dia.exercicios.some(x => x.tipo === 'corrida') && corridaDoDia(data, dia.id) && h('span', { class: 'pilula' }, 'Corrida ✓')),
     previstas > 0 && (feitas > 0 || emAndamentoAqui) && h('div', { class: 'progresso' },
       h('div', { class: 'linha' }, h('span', null, 'Progresso'), h('b', null, `${feitas} de ${previstas} séries`)),
       h('div', { class: 'barra' }, h('i', { style: `width:${Math.min(100, Math.round((feitas / previstas) * 100))}%` }))),
@@ -1010,7 +1075,7 @@ function cardSemana() {
       h('span', null, NOMES_DIA_CURTO[dw].charAt(0).toUpperCase()), h('em', null, String(partes(d)[2])),
       h('i', { class: 'pts' }, mk.has('f') && h('b', { class: 'pf' }), mk.has('c') && h('b', { class: 'pc' })));
   });
-  return h('section', { class: 'card semana-card' }, h('div', { class: 'cab' }, h('b', null, 'Semana'), h('span', { class: 'muted' }, 'Toque no dia · calendário em Histórico')), h('div', { class: 'semana-dias' }, cols));
+  return h('section', { class: 'card semana-card' }, h('div', { class: 'cab' }, h('b', null, 'Esta semana'), h('span', { class: 'muted' }, 'toque num dia para abrir')), h('div', { class: 'semana-dias' }, cols));
 }
 function cardCalendario(irHoje = false) {
   const [yd, md] = partes(UI.data);
@@ -2373,23 +2438,33 @@ function graficoBarras(itens, { sufixo = '' } = {}) {
 }
 
 // Linha simples: pontos {rot, v, dica}; mais alto = maior valor
-function graficoLinha(pts, { titulo, fmt = v => fmtKg(v), un = '' }) {
+function graficoLinha(pts, { titulo, sub, fmt = v => fmtKg(v), un = '' }) {
   const W = 320, H = 150, ml = 40, mr = 14, mt = 14, mb = 26;
   let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
-  if (hi - lo < 1e-9) { lo -= 1; hi += 1; } else { const m = (hi - lo) * 0.1; lo -= m; hi += m; }
+  const passoBom = r => { const p = 10 ** Math.floor(Math.log10(r)); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= r) || 10 * p; };
+  const passo = passoBom(Math.max(hi - lo, Math.abs(hi) * 0.04, 0.5) / 2);
+  lo = Math.floor(lo / passo) * passo; hi = Math.ceil(hi / passo) * passo;
+  if (hi - lo < passo * 2) { lo -= passo; hi += passo; }
   const x = i => ml + (pts.length === 1 ? (W - ml - mr) / 2 : (i * (W - ml - mr)) / (pts.length - 1));
   const y = v => mt + (1 - (v - lo) / (hi - lo)) * (H - mt - mb);
   const NS = 'http://www.w3.org/2000/svg';
   const el = (tag, at, txt) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; };
   const sv = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'cr-grafico', role: 'img', 'aria-label': titulo });
-  for (const v of [lo + (hi - lo) * 0.05, (lo + hi) / 2, hi - (hi - lo) * 0.05]) {
+  const defs = el('defs', {}), gr = el('linearGradient', { id: 'gArea', x1: 0, x2: 0, y1: 0, y2: 1 });
+  gr.append(el('stop', { offset: '0', 'stop-color': '#fff', 'stop-opacity': '.14' }), el('stop', { offset: '1', 'stop-color': '#fff', 'stop-opacity': '0' }));
+  defs.append(gr); sv.append(defs);
+  for (const v of [lo, (lo + hi) / 2, hi]) {
     sv.append(el('line', { x1: ml, x2: W - mr, y1: y(v), y2: y(v), class: 'cr-grade-l' }));
     sv.append(el('text', { x: ml - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'cr-eixo' }, fmt(v)));
   }
   sv.append(el('text', { x: ml, y: H - 6, class: 'cr-eixo' }, pts[0].rot));
   sv.append(el('text', { x: W - mr, y: H - 6, 'text-anchor': 'end', class: 'cr-eixo' }, pts[pts.length - 1].rot));
-  if (pts.length > 1) sv.append(el('polyline', { points: pts.map((p, i) => `${x(i)},${y(p.v)}`).join(' '), class: 'cr-linha' }));
-  const dica = h('p', { class: 'muted cr-dica' }, 'Toque num ponto para ver a sessão.');
+  if (pts.length > 1) {
+    const linha = pts.map((p, i) => `${x(i)},${y(p.v)}`).join(' ');
+    sv.append(el('polygon', { points: `${x(0)},${y(lo)} ${linha} ${x(pts.length - 1)},${y(lo)}`, class: 'cr-area' }));
+    sv.append(el('polyline', { points: linha, class: 'cr-linha' }));
+  }
+  const dica = h('p', { class: 'muted cr-dica' }, 'Toque num ponto para ver o valor.');
   pts.forEach((p, i) => {
     sv.append(el('circle', { cx: x(i), cy: y(p.v), r: 4, class: 'cr-ponto' + (i === pts.length - 1 ? ' ultimo' : '') }));
     const alvo = el('circle', { cx: x(i), cy: y(p.v), r: 16, class: 'cr-alvo', tabindex: '0' });
@@ -2397,7 +2472,7 @@ function graficoLinha(pts, { titulo, fmt = v => fmtKg(v), un = '' }) {
     alvo.addEventListener('click', mostrar); alvo.addEventListener('focus', mostrar);
     sv.append(alvo);
   });
-  return h('div', { class: 'cr-graf-box' }, h('div', { class: 'hist-nome' }, titulo), sv, dica);
+  return h('div', { class: 'cr-graf-box' }, h('div', { class: 'hist-nome' }, titulo), sub && h('p', { class: 'g-sub' }, sub), sv, dica);
 }
 
 function evStat(rotulo, valor, un, sub) { return h('div', { class: 'cr-stat' }, h('span', null, rotulo), h('b', null, valor, un && h('small', null, un)), sub && h('em', null, sub)); }
@@ -2414,15 +2489,15 @@ function evAcademia() {
   const quatro = regs.filter(r => r.data >= sem[4]);
   const els = [];
   els.push(h('div', { class: 'cr-stats' },
-    evStat('Sessões (4 sem.)', String(sessDe(quatro)), '', `${(sessDe(quatro) / 4).toFixed(1).replace('.', ',')} por semana`),
-    evStat('Séries na semana', String(atual.length), '', `anterior: ${ant.length}`),
-    evStat('Volume na semana', (volDe(atual) / 1000).toFixed(1).replace('.', ','), 't', `anterior: ${(volDe(ant) / 1000).toFixed(1).replace('.', ',')} t`)));
+    evStat('Sessões · 4 sem', String(sessDe(quatro)), '', `${(sessDe(quatro) / 4).toFixed(1).replace('.', ',')} por semana`),
+    evStat('Séries · semana', String(atual.length), '', `antes ${ant.length}`),
+    evStat('Volume · semana', (volDe(atual) / 1000).toFixed(1).replace('.', ','), 't', `antes ${(volDe(ant) / 1000).toFixed(1).replace('.', ',')} t`)));
 
   els.push(h('section', { class: 'card' }, h('h2', null, 'Séries por semana'),
-    h('p', { class: 'muted', style: 'margin:0' }, 'Últimas 8 semanas (segunda a domingo).'),
+    h('p', { class: 'muted', style: 'margin:0' }, 'Últimas 8 semanas, de segunda a domingo.'),
     graficoBarras(sem.map((ini, i) => ({ rot: rot(ini), v: noSemana(ini).length, atual: i === 7 })))));
   els.push(h('section', { class: 'card' }, h('h2', null, 'Volume por semana'),
-    h('p', { class: 'muted', style: 'margin:0' }, 'Repetições × carga, em toneladas. Mostra se você está levantando mais ao longo do tempo.'),
+    h('p', { class: 'muted', style: 'margin:0' }, 'Repetições × carga, em toneladas.'),
     graficoBarras(sem.map((ini, i) => { const v = volDe(noSemana(ini)); return { rot: rot(ini), v, atual: i === 7, txt: (v / 1000).toFixed(1).replace('.', ',') }; }), { sufixo: ' kg' })));
 
   // séries por grupo (principal) nos últimos 7 dias
@@ -2743,15 +2818,23 @@ function evSaude(sub = 'resumo') {
     ' O que aparece aqui é o período do último arquivo importado. Importe um arquivo novo para incluir as noites mais recentes.'));
   const fcv = x => (ehNum(x.f) ? x.f : ehNum(x.rp) ? x.rp : null); nts.forEach(x => { x.fc = fcv(x); });
   const fcU = med(ult, 'fc'), fcA = med(ant, 'fc');
-  els.push(h('p', { class: 'muted', style: 'margin:0 0 8px' }, `Período dos cartões: ${per} (14 dias). Comparação com os 14 dias anteriores.`));
+  const un = nts[nts.length - 1], pil = t => h('span', { class: 'pilula' }, t);
+  els.push(h('section', { class: 'card hero' },
+    h('div', { class: 'sobre' }, diasEntre(fimN, hoje()) <= 1 ? 'Última noite' : `Noite de ${fmtData(fimN).slice(0, 5)}`),
+    h('div', { class: 'noite-v' }, h('b', null, fmtHoras(un.t)), h('span', { class: 'muted' }, un.i && un.fe ? `${un.i} → ${un.fe}` : 'de sono')),
+    h('div', { class: 'hero-chips', style: 'margin-bottom:0' },
+      ehNum(un.sc) && pil(`Pontuação ${un.sc}`), ehNum(un.fc) && pil(`FC ${un.fc} bpm`),
+      ehNum(un.p) && pil(`Profundo ${fmtHoras(un.p)}`), ehNum(un.r) && pil(`REM ${fmtHoras(un.r)}`),
+      un.t >= 420 ? pil('7h+ ✓') : pil(`${fmtHoras(420 - un.t)} abaixo de 7h`))));
+  els.push(h('h3', { class: 'sec-tit' }, `Últimos 14 dias · ${per}`));
   els.push(h('div', { class: 'cr-stats' },
-    evStat('Sono médio', fmtH1(med(ult, 't')), 'h', ant.length ? `antes: ${fmtH1(med(ant, 't'))} h` : `${ult.length} noites com dados`),
-    evStat('FC de repouso', fcU != null ? String(Math.round(fcU)) : '—', 'bpm', fcA != null ? `antes: ${Math.round(fcA)}` : ''),
+    evStat('Sono médio', fmtH1(med(ult, 't')), 'h', ant.length ? `antes ${fmtH1(med(ant, 't'))} h` : `${ult.length} noites`),
+    evStat('FC de repouso', fcU != null ? String(Math.round(fcU)) : '—', 'bpm', fcA != null ? `antes ${Math.round(fcA)}` : ''),
     evStat('Dormiu 7h+', `${Math.round((ult.filter(x => x.t >= 420).length / Math.max(1, ult.length)) * 100)}`, '%', `${ult.filter(x => x.t < 360).length} noites < 6h`)));
 
   if (med(ult, 'sc') != null) els.push(h('div', { class: 'cr-stats', style: 'grid-template-columns:repeat(2,1fr)' },
-    evStat('Pontuação do sono', String(Math.round(med(ult, 'sc'))), '/100', med(ant, 'sc') != null ? `antes: ${Math.round(med(ant, 'sc'))}` : 'do Zepp'),
-    evStat('Passos por dia', fmtMil(mediaN(Object.entries(S.saude.dias || {}).filter(([d, v]) => d >= ini14 && d <= fimN && v.s).map(([, v]) => v.s)) || 0), '', per)));
+    evStat('Pontuação', String(Math.round(med(ult, 'sc'))), '/100', med(ant, 'sc') != null ? `antes ${Math.round(med(ant, 'sc'))}` : 'do Zepp'),
+    evStat('Passos', fmtMil(mediaN(Object.entries(S.saude.dias || {}).filter(([d, v]) => d >= ini14 && d <= fimN && v.s).map(([, v]) => v.s)) || 0), '', 'média diária')));
   const porData = new Map(nts.map(x => [x.d, x]));
   const dias14 = Array.from({ length: 14 }, (_, i) => somarDias(ini14, i));
   sono.push(h('section', { class: 'card' }, h('h2', null, 'Sono por noite'),
@@ -2780,7 +2863,7 @@ function evSaude(sub = 'resumo') {
   // FC de sono por semana
   const porSem = agrupar(nts.filter(x => x.fc != null), x => inicioSemanaDe(x.d)).slice(-26);
   if (porSem.length >= 3) corpo.push(graficoLinha(porSem.map(([ini, l]) => ({ rot: fmtData(ini).slice(0, 5), v: mediaN(l.map(x => x.fc)), dica: `Semana de ${fmtData(ini).slice(0, 5)}: FC de repouso ${Math.round(mediaN(l.map(x => x.fc)))} bpm (${l.length} noite${l.length > 1 ? 's' : ''})` })),
-    { titulo: 'FC de repouso por semana (bpm): mais baixo é melhor', fmt: v => String(Math.round(v)) }));
+    { titulo: 'FC de repouso por semana', sub: 'bpm · mais baixo costuma indicar melhor recuperação', fmt: v => String(Math.round(v)) }));
   const sSem = agrupar(nts, x => inicioSemanaDe(x.d)).slice(-12);
   if (sSem.length >= 3) sono.push(h('section', { class: 'card' }, h('h2', null, 'Sono médio por semana'),
     graficoBarras(sSem.map(([ini, l], i) => ({ rot: fmtData(ini).slice(0, 5), v: mediaN(l.map(x => x.t)), atual: i === sSem.length - 1, txt: fmtH1(mediaN(l.map(x => x.t))) })), { sufixo: ' min' })));
@@ -2810,10 +2893,10 @@ function evSaude(sub = 'resumo') {
     const m14 = mediaN(vs.filter(([d]) => d >= somarDias(ult1[0], -13)).map(([, v]) => v.ex[k]));
     return evStat(ROT_EXTRAS[k][0], String(ult1[1].ex[k]).replace('.', ','), ROT_EXTRAS[k][1], `média 14d: ${m14.toFixed(1).replace('.', ',')}`); };
   const grade = ks => { const t = ks.map(tile).filter(Boolean); return t.length ? h('div', { class: 'cr-stats', style: 'grid-template-columns:repeat(2,1fr)' }, ...t) : null; };
-  const serie = (k, titulo) => { const vs = extrasDias.filter(([, v]) => ehNum(v.ex[k])); if (vs.length < 3) return null;
+  const serie = (k, titulo, sub) => { const vs = extrasDias.filter(([, v]) => ehNum(v.ex[k])); if (vs.length < 3) return null;
     const sem = agrupar(vs.map(([d, v]) => ({ d, v: v.ex[k] })), x => inicioSemanaDe(x.d)).slice(-26);
-    return sem.length >= 3 ? graficoLinha(sem.map(([ini, l]) => ({ rot: fmtData(ini).slice(0, 5), v: mediaN(l.map(x => x.v)), dica: `Semana de ${fmtData(ini).slice(0, 5)}: ${mediaN(l.map(x => x.v)).toFixed(1).replace('.', ',')}` })), { titulo, fmt: v => v.toFixed(0) }) : null; };
-  const hrvG = serie('hrv', 'VFC por semana (ms): mais alto é melhor'), cargaG = serie('ctl', 'Forma física (CTL) por semana');
+    return sem.length >= 3 ? graficoLinha(sem.map(([ini, l]) => ({ rot: fmtData(ini).slice(0, 5), v: mediaN(l.map(x => x.v)), dica: `Semana de ${fmtData(ini).slice(0, 5)}: ${mediaN(l.map(x => x.v)).toFixed(1).replace('.', ',')}` })), { titulo, sub, fmt: v => v.toFixed(0) }) : null; };
+  const hrvG = serie('hrv', 'VFC por semana', 'ms · mais alto costuma indicar melhor recuperação'), cargaG = serie('ctl', 'Forma física (CTL) por semana', 'carga de treino acumulada nas últimas ~6 semanas');
   const gCor = grade(['hrv', 'spO2', 'respiration']), gAtv = grade(['ctl', 'atl', 'vo2max']), gMed = grade(['weight', 'bodyFat', 'readiness', 'stress']);
   const corpoFinal = [];
   const blocoC = [porSem.length >= 3 && corpo.shift(), gCor, hrvG].filter(Boolean);
@@ -2875,18 +2958,22 @@ function histPorData() {
     const semanas = [...new Set([...regs, ...sess].map(r => r.semana))].join('/');
     const cors = regs.filter(r => r.tipo === 'corrida'), series = regs.filter(r => r.tipo !== 'corrida');
     const porEx = agrupar(series, r => r.exercicio).sort(([a], [b]) => ordem(a) - ordem(b));
-    return h('section', { class: 'card', 'data-data': data },
-      h('h3', null, `${cap(NOMES_DIA_CURTO[diaDaSemana(data)])}, ${fmtData(data)}`),
-      h('p', { class: 'muted' }, `${dia ? dia.nome : 'Dia ' + diaId} · semana ${semanas} · ${series.length} série${series.length !== 1 ? 's' : ''}${cors.length ? ' · corrida' : ''}`),
+    const det = h('details', { class: 'hist-det' }, h('summary', null, `Ver ${series.length} série${series.length !== 1 ? 's' : ''} de ${porEx.length} exercício${porEx.length !== 1 ? 's' : ''}`));
+    if (porEx.length) det.append(...porEx.map(([exId, rs]) => h('div', { class: 'hist-ex' },
+      h('div', { class: 'hist-nome' }, nomeExercicio(exId)),
+      h('div', { class: 'chips' }, rs.sort((a, b) => a.serie - b.serie).map(r =>
+        h('button', { type: 'button', class: 'chip', onclick: () => abrirEdicao(r.id) }, textoSerie(r)))))));
+    if (UI.histAberto === k || (UI.histAberto == null && grupos[0][0] === k)) det.open = true;
+    det.addEventListener('toggle', () => { if (det.open) UI.histAberto = k; });
+    return h('section', { class: 'card hist-dia', 'data-data': data },
+      h('h3', null, `${cap(NOMES_DIA_CURTO[diaDaSemana(data)])}, ${fmtData(data).slice(0, 5)}`, h('small', null, `semana ${semanas}`)),
+      h('p', { class: 'muted' }, `${dia ? dia.nome : 'Dia ' + diaId}${series.length ? ` · ${series.length} série${series.length !== 1 ? 's' : ''}` : ''}${cors.length ? ' · corrida' : ''}`),
       textoSono(data) && h('p', { class: 'muted' }, textoSono(data)),
       sess.map(blocoSessaoHist),
       cors.map(r => h('div', { class: 'hist-ex' }, h('div', { class: 'hist-nome' }, 'Corrida'),
         h('div', { class: 'chips' }, h('button', { type: 'button', class: 'chip', onclick: () => abrirCorridaNoDia(r) }, textoCorrida(r))),
         linhaExtrasCorrida(r) && h('p', { class: 'muted' }, linhaExtrasCorrida(r)))),
-      porEx.map(([exId, rs]) => h('div', { class: 'hist-ex' },
-        h('div', { class: 'hist-nome' }, nomeExercicio(exId)),
-        h('div', { class: 'chips' }, rs.sort((a, b) => a.serie - b.serie).map(r =>
-          h('button', { type: 'button', class: 'chip', onclick: () => abrirEdicao(r.id) }, textoSerie(r)))))),
+      porEx.length > 0 && det,
       h('button', { type: 'button', class: 'btn-bloco', onclick: () => {
         UI.data = data; UI.dataManual = data !== hoje(); UI.diaId = dia ? diaId : diaPadrao(data); irPara('hoje');
       } }, 'Abrir este dia na tela Hoje'));
@@ -3172,7 +3259,7 @@ function viewAjustes() {
     h('p', null, S.config.ultimo_export
       ? `Último backup: ${fmtData(S.config.ultimo_export)} (${d === 0 ? 'hoje' : `há ${d} dia${d > 1 ? 's' : ''}`}).`
       : 'Nenhum backup exportado ainda.'),
-    h('p', { class: 'muted' }, `Leva plano, ajustes, ${S.registros.length} registro(s) e ${S.sessoes.length} sessão(ões). Guarde fora do celular (Drive, e-mail, computador).`),
+    h('p', { class: 'muted' }, `Leva o plano, os ajustes, ${S.registros.length} registro${S.registros.length !== 1 ? 's' : ''} e ${S.sessoes.length} ${S.sessoes.length !== 1 ? 'sessões' : 'sessão'}. Guarde fora do celular (Drive, e-mail, computador).`),
     h('button', { type: 'button', class: 'btn-pri btn-bloco', onclick: baixarBackup }, 'Baixar backup (.json)'),
     podeCompartilharArquivo() && h('button', { type: 'button', class: 'btn-bloco', onclick: compartilharBackup }, 'Compartilhar / salvar em…'),
     h('details', null, h('summary', null, 'Restaurar backup'),
@@ -3191,17 +3278,17 @@ function viewAjustes() {
     chk('Som', 'som'),
     chk(temVibracao ? 'Vibração' : 'Vibração (este navegador não suporta)', 'vibracao', !temVibracao),
     h('button', { type: 'button', class: 'btn-bloco', onclick: () => { Som.desbloquear(); setTimeout(() => alertar('min'), 60); } }, 'Testar alerta'),
-    h('p', { class: 'muted' }, 'O alerta toca ao atingir o descanso mínimo e de novo no máximo. A tela fica acesa enquanto o timer roda, quando o aparelho permite. No iPhone não há vibração pelo navegador, e com o modo silencioso ligado o som pode não tocar.')));
+    h('p', { class: 'muted' }, 'O alerta toca ao atingir o descanso mínimo e de novo no máximo. A tela fica acesa enquanto o timer roda. Com o celular no silencioso, o som pode não tocar.')));
 
   // Dados
   els.push(h('section', { class: 'card', id: 'sec-dados' },
     h('h2', null, 'Dados neste aparelho'),
-    h('p', null, `${S.registros.length} registro(s). Armazenamento persistente: `,
-      UI.persistido === true ? 'sim' : UI.persistido === false ? 'não concedido' : UI.persistido === null ? 'não suportado' : 'verificando…'),
-    h('p', { class: 'muted' }, 'Tudo fica só no celular. Sem login, sem servidor, sem rastreamento.'),
+    h('p', { class: 'muted' }, `${S.registros.length} séries e corridas registradas. `,
+      UI.persistido === true ? 'O navegador não apaga esses dados sozinho.' : UI.persistido === false ? 'O navegador pode apagar esses dados se faltar espaço: mantenha o backup em dia.' : ''),
+    h('p', { class: 'muted' }, 'Tudo fica só neste celular: sem login, sem servidor, sem rastreamento.'),
     h('button', { type: 'button', class: 'btn-perigo btn-bloco', onclick: apagarTudo }, 'Apagar todos os dados')));
 
-  els.push(h('p', { class: 'muted', style: 'text-align:center' }, `Versão ${APP_VERSAO}`));
+  els.push(h('p', { class: 'versao' }, `Wellness · versão ${APP_VERSAO}`));
   return els;
 }
 
