@@ -10,6 +10,12 @@
   "orientation": "portrait",
   "background_color": "#070708",
   "theme_color": "#070708",
+  "share_target": {
+    "action": "./compartilhar",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "files": [ { "name": "arquivo", "accept": [".fit", ".tcx", ".gpx", ".gz", "application/octet-stream", "application/gzip", "application/vnd.garmin.tcx+xml", "application/gpx+xml", "*/*"] } ] }
+  },
   "icons": [
     { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

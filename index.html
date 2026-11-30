@@ -388,7 +388,7 @@ dialog h2{font-size:24px;letter-spacing:-.03em}
    CONFIGURAÇÃO GERAL
    ========================================================================== */
 const APP_ID = 'treino-pwa';
-const APP_VERSAO = '1.8.0';
+const APP_VERSAO = '1.9.0';
 const CHAVES = {
   plano: 'treino.plano.v1',
   config: 'treino.config.v1',
@@ -396,7 +396,7 @@ const CHAVES = {
   timer: 'treino.timer.v1',
   sessoes: 'treino.sessoes.v1'
 };
-const DIAS_AVISO_BACKUP = 14;
+const DIAS_AVISO_BACKUP = 7;
 const HORAS_SESSAO_ESQUECIDA = 3;
 
 /* ==========================================================================
@@ -2027,6 +2027,64 @@ function botaoRelogio(rotulo, aoLer) {
   return h('span', { class: 'relogio-wrap' }, btn, inFile);
 }
 
+
+/* ==========================================================================
+   COMPARTILHAR → WELLNESS (1.9.0): o arquivo do relógio chega pelo menu Compartilhar do Android
+   (manifest share_target + sw.js guardam o arquivo; aqui ele é lido e salvo sozinho).
+   Corrida → vira uma corrida e abre o relatório. Treino de força → entra na sessão de academia do mesmo dia.
+   ========================================================================== */
+async function importarCompartilhado(f) {
+  if (!S.plano) return toast('Importe um plano antes de receber arquivos.', 'erro', 5000);
+  let res;
+  try { res = await lerArquivoRelogio(f); } catch (e) { return toast(e.message || 'Não consegui ler o arquivo.', 'erro', 6000); }
+  const ehCorrida = res.esporte === 'corrida' || res.esporte === 'caminhada' || (res.esporte !== 'forca' && res.distancia_km > 0.3);
+  const data = res.data || hoje();
+  if (ehCorrida) {
+    const dia = diasDoPlano().find(ehDiaCorrida);
+    if (!dia) return toast('O plano não tem um dia de corrida.', 'erro', 5000);
+    const ex = corridaDoDia(data, dia.id);
+    UI.data = data; UI.dataManual = data !== hoje(); UI.diaId = dia.id;
+    if (ex && ex.inicio_relogio && ex.inicio_relogio !== res.inicio) { // outra corrida no mesmo dia: você confere antes de salvar
+      UI.importCorrida = { data, res }; UI.editCorrida = chaveCorrida(data, dia.id);
+      irPara('hoje'); return toast('Já existe uma corrida nesse dia. Confira e salve.', '', 5000);
+    }
+    const v = { distancia_km: res.distancia_km, tempo_s: res.duracao_s, fc_media: res.fc_media, fc_max: res.fc_max, obs: ex?.obs || '',
+      calorias: res.calorias, subida_m: res.subida_m, cadencia_spm: res.cadencia_spm, fonte: res.fonte, inicio_relogio: res.inicio, detalhe: res.detalhe };
+    if (!salvarCorrida(v, data, dia, ex)) return toast('Não consegui salvar a corrida.', 'erro');
+    irPara('hoje');
+    toast(`Corrida de ${fmtData(data).slice(0, 5)} salva ✓`);
+    const r = corridaDoDia(data, dia.id);
+    if (r) setTimeout(() => abrirRelatorioCorrida(r), 150);
+    return;
+  }
+  const doDia = Sessao.finalizadas().filter(o => o.data === data);
+  if (!doDia.length) return toast(`Não há treino de academia finalizado em ${fmtData(data).slice(0, 5)}. Registre o treino e compartilhe de novo.`, 'erro', 7000);
+  const alvoMs = res.inicio ? Date.parse(res.inicio) : 0;
+  const s = doDia.slice().sort((a, b) => Math.abs(Date.parse(a.inicio) - alvoMs) - Math.abs(Date.parse(b.inicio) - alvoMs))[0];
+  const rel = { fonte: res.fonte, inicio: res.inicio, duracao_s: res.decorrido_s ?? res.duracao_s, distancia_km: res.distancia_km,
+    fc_media: res.fc_media, fc_max: res.fc_max, calorias: res.calorias };
+  if (res.detalhe && Array.isArray(res.detalhe.fc)) { const dt = res.detalhe; rel.detalhe = { v: 1, passo: dt.passo, fc: dt.fc, zonas: dt.zonas ?? null, te: dt.te ?? null, tea: dt.tea ?? null, carga: dt.carga ?? null }; }
+  s.sessao_relogio = rel;
+  salvarSessoes();
+  UI.data = data; UI.dataManual = data !== hoje(); UI.diaId = s.dia;
+  irPara('hoje');
+  toast(`Dados do relógio salvos no treino de ${fmtData(data).slice(0, 5)} ✓`);
+  setTimeout(() => abrirRelatorioAcademia(s), 150);
+}
+async function lerCompartilhadoDoCache() {
+  if (!/[?&]compartilhado=1/.test(location.search)) return;
+  history.replaceState(null, '', location.pathname);
+  try {
+    const cache = await caches.open('wellness-compartilhado');
+    const resp = await cache.match('./_compartilhado');
+    if (!resp) return;
+    const nome = decodeURIComponent(resp.headers.get('X-Nome') || 'treino.fit');
+    const f = new File([await resp.blob()], nome);
+    await cache.delete('./_compartilhado');
+    await importarCompartilhado(f);
+  } catch (e) { toast('Não consegui receber o arquivo.', 'erro', 5000); }
+}
+
 /* ==========================================================================
    CORRIDA — 1.4.0: registro livre (distância, tempo, pace, FC). O cronograma do
    plano fica guardado no treino.json, mas não aparece mais na tela.
@@ -2560,7 +2618,7 @@ function avisoBackup() {
   return h('div', { class: 'aviso warn' },
     h('b', null, S.config.ultimo_export ? `Faz ${d} dias que você não exporta o backup.` : `Você usa o app há ${d} dias e ainda não exportou nenhum backup.`),
     ' Se o navegador apagar os dados, o backup é a única cópia.',
-    h('button', { type: 'button', class: 'btn-pri btn-bloco', onclick: () => irPara('ajustes', 'sec-backup') }, 'Fazer backup'));
+    h('button', { type: 'button', class: 'btn-pri btn-bloco', onclick: () => (podeCompartilharArquivo() ? compartilharBackup() : irPara('ajustes', 'sec-backup')) }, podeCompartilharArquivo() ? 'Enviar backup (Drive, WhatsApp…)' : 'Fazer backup'));
 }
 
 function validarBackup(b) {
@@ -4041,6 +4099,7 @@ document.addEventListener('visibilitychange', () => {
   Sessao.verificarEsquecida();
   pedirPersistencia().then(() => { if (UI.aba === 'ajustes') render(); });
   registrarSW();
+  lerCompartilhadoDoCache();
 })();
 </script>
 </body>
