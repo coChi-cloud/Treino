@@ -56,7 +56,7 @@ button:active{transform:scale(.96)}
 button:disabled{opacity:.4}
 .btn-pri{background:var(--txt);border-color:var(--txt);color:#0A0A0B}
 .btn-perigo{background:transparent;border-color:rgba(255,69,58,.6);color:var(--err)}
-.linha-extra{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.linha-extra .muted{grid-column:1/-1;font-size:12px}.btn-bloco{display:flex;width:100%;margin-top:10px}
+.sec-tit{margin:18px 4px 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}.linha-extra{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.linha-extra .muted{grid-column:1/-1;font-size:12px}.btn-bloco{display:flex;width:100%;margin-top:10px}
 .acoes{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .acoes>*{flex:1 1 140px}
 input,textarea,select{font:inherit;font-size:17px;color:var(--txt);background:var(--campo);border:1px solid var(--borda);
@@ -298,7 +298,7 @@ button.link{background:none;border:0;padding:0;min-height:0;color:var(--txt);tex
   background:rgba(28,28,30,.66);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
   border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 30px rgba(0,0,0,.5)}
 #nav[hidden]{display:none}
-#nav button{width:58px;height:48px;min-height:48px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--txt)}
+#nav button{width:54px;height:48px;min-height:48px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--txt)}
 #nav button.ativo{background:var(--txt);color:#0A0A0B}
 #nav svg{width:22px;height:22px}
 
@@ -377,6 +377,7 @@ dialog h2{font-size:24px;letter-spacing:-.03em}
   <button type="button" data-aba="hoje" aria-label="Hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
   <button type="button" data-aba="historico" aria-label="Histórico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg></button>
   <button type="button" data-aba="evolucao" aria-label="Evolução"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></button>
+  <button type="button" data-aba="saude" aria-label="Saúde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
   <button type="button" data-aba="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </nav>
 <dialog id="dlg"></dialog>
@@ -388,7 +389,7 @@ dialog h2{font-size:24px;letter-spacing:-.03em}
    CONFIGURAÇÃO GERAL
    ========================================================================== */
 const APP_ID = 'treino-pwa';
-const APP_VERSAO = '2.2.0';
+const APP_VERSAO = '2.3.0';
 const CHAVES = {
   plano: 'treino.plano.v1',
   config: 'treino.config.v1',
@@ -2605,7 +2606,7 @@ async function importarZepp(arquivo) {
     at.importado_em = dataHoraLocal();
     at.ate = Object.keys(at.noites).concat(Object.keys(at.dias).filter(k => ehNum(at.dias[k].s))).sort().pop();
     S.saude = at; salvarSaude();
-    UI.evModo = 'saude'; irPara('evolucao');
+    irPara('saude');
     toast(`Zepp: ${nN} noite${nN !== 1 ? 's' : ''} importada${nN !== 1 ? 's' : ''} ✓`, '', 4000);
   } catch (e) {
     if (e.message !== 'Importação cancelada.') toast(e.message || 'Não consegui ler o zip.', 'erro', 7000);
@@ -2665,7 +2666,7 @@ async function sincronizarIntervals({ silencioso = false, forcar = false } = {})
     at.ate = Object.keys(at.noites).concat(Object.keys(at.dias)).sort().pop();
     S.saude = at; salvarSaude();
     if (!silencioso || nAt) toast([nN && `${nN} noite${nN > 1 ? 's' : ''}`, nAt && `${nAt} corrida${nAt > 1 ? 's' : ''}`].filter(Boolean).map((t, i) => (i ? t : 'Intervals: ' + t)).join(' e ') + (nN || nAt ? ' nova' + (nN + nAt > 1 ? 's' : '') + ' ✓' : 'Intervals: tudo em dia ✓'));
-    if (UI.aba === 'evolucao' && UI.evModo === 'saude') render();
+    if (UI.aba === 'saude') render(false);
     return true;
   } catch (e) {
     if (!silencioso) toast(e.message && !/fetch/i.test(e.message) ? e.message : 'Não consegui falar com o Intervals.icu.', 'erro', 6000);
@@ -2717,7 +2718,7 @@ function cartaoIntervals() {
     } }, 'Conectar e sincronizar'));
 }
 
-function evSaude() {
+function evSaude(sub = 'resumo') {
   const botao = () => {
     const inFile = h('input', { type: 'file', hidden: true });
     inFile.addEventListener('change', async () => { const f = inFile.files?.[0]; inFile.value = ''; if (f) await importarZepp(f); });
@@ -2725,7 +2726,7 @@ function evSaude() {
   };
   const guia = h('details', null, h('summary', null, 'Como pedir o arquivo no Zepp'),
     h('p', { class: 'muted' }, 'Zepp → Perfil → Configurações → Segurança e privacidade das informações pessoais → Excluir conta e dados → Exportar dados (não toque em limpar nem excluir). O zip chega por e-mail, com a senha no corpo do e-mail. Escolha o período mais longo.'));
-  if (!S.saude || !Object.keys(S.saude.noites || {}).length) return [cartaoIntervals(), h('section', { class: 'card' }, h('h2', null, 'Ou importe o arquivo do Zepp'),
+  if (!S.saude || !Object.keys(S.saude.noites || {}).length) return [h('div', { class: 'aviso info' }, 'Ainda não há dados de saúde. Conecte o Intervals.icu ou importe o arquivo do Zepp.'), cartaoIntervals(), h('section', { class: 'card' }, h('h2', null, 'Ou importe o arquivo do Zepp'),
     h('p', { class: 'muted' }, 'A exportação de dados do Zepp (.zip) traz o histórico completo, com fases do sono. O arquivo é aberto no seu aparelho; só o resumo por noite fica guardado.'), botao(), guia)];
 
   const nts = Object.entries(S.saude.noites).sort(([a], [b]) => a.localeCompare(b)).map(([d, n]) => Object.assign({ d }, n));
@@ -2735,7 +2736,8 @@ function evSaude() {
   const per = `${fmtData(ini14).slice(0, 5)} a ${fmtData(fimN).slice(0, 5)}`;
   const med = (l, k) => mediaN(l.map(x => x[k]).filter(v => ehNum(v)));
   const fmtH1 = v => (v == null ? '—' : (v / 60).toFixed(1).replace('.', ',') );
-  const els = [];
+  const els = [], sono = [], corpo = [];
+  const tit = t => h('h3', { class: 'sec-tit' }, t);
   const defasado = diasEntre(fimN, hoje());
   if (defasado > 3 && !S.intervals?.id) els.push(h('div', { class: 'aviso info' }, h('b', null, `Os dados do Zepp vão até ${fmtData(fimN).slice(0, 5)} (faz ${defasado} dias).`),
     ' O que aparece aqui é o período do último arquivo importado. Importe um arquivo novo para incluir as noites mais recentes.'));
@@ -2752,13 +2754,13 @@ function evSaude() {
     evStat('Passos por dia', fmtMil(mediaN(Object.entries(S.saude.dias || {}).filter(([d, v]) => d >= ini14 && d <= fimN && v.s).map(([, v]) => v.s)) || 0), '', per)));
   const porData = new Map(nts.map(x => [x.d, x]));
   const dias14 = Array.from({ length: 14 }, (_, i) => somarDias(ini14, i));
-  els.push(h('section', { class: 'card' }, h('h2', null, 'Sono por noite'),
+  sono.push(h('section', { class: 'card' }, h('h2', null, 'Sono por noite'),
     h('p', { class: 'muted', style: 'margin:0' }, `${per}, em horas. A noite aparece no dia em que você acordou; dia sem barra = o relógio não registrou.`),
     graficoBarras(dias14.map((d, i) => { const x = porData.get(d); return { rot: d.slice(8), v: x ? x.t : 0, atual: d === fimN, txt: x ? (x.t / 60).toFixed(1).replace('.', ',') : '' }; }), { sufixo: ' min' })));
 
   // fases
   const tp = med(ult, 'p') || 0, tl = med(ult, 'l') || 0, tr = med(ult, 'r') || 0, tt = tp + tl + tr || 1;
-  if (ult.some(x => ehNum(x.p))) els.push(h('section', { class: 'card' }, h('h2', null, 'Fases do sono'),
+  if (ult.some(x => ehNum(x.p))) sono.push(h('section', { class: 'card' }, h('h2', null, 'Fases do sono'),
     h('p', { class: 'muted', style: 'margin:0' }, `Média de ${per}.`),
     [['Profundo', tp], ['Leve', tl], ['REM', tr]].map(([nome, v]) => h('div', { class: 'ev-grupo' }, h('span', null, nome),
       h('div', { class: 'tr' }, h('i', { style: `width:${Math.round((v / tt) * 100)}%` })), h('b', null, `${Math.round((v / tt) * 100)}%`))),
@@ -2769,7 +2771,7 @@ function evSaude() {
   if (comHora.length >= 3) {
     const dm = comHora.map(x => minDormir(x.i)), am = comHora.map(x => minDormir(x.fe));
     const m1 = mediaN(dm), dp = Math.sqrt(mediaN(dm.map(v => (v - m1) ** 2)));
-    els.push(h('section', { class: 'card' }, h('h2', null, 'Rotina de sono'), h('p', { class: 'muted', style: 'margin:0' }, `Média de ${per}.`),
+    sono.push(h('section', { class: 'card' }, h('h2', null, 'Rotina de sono'), h('p', { class: 'muted', style: 'margin:0' }, `Média de ${per}.`),
       h('div', { class: 'cr-stats', style: 'grid-template-columns:repeat(3,1fr)' },
         evStat('Dorme às', hmDeMin(m1), '', 'média'), evStat('Acorda às', hmDeMin(mediaN(am)), '', 'média'),
         evStat('Variação', `±${Math.round(dp)}`, 'min', dp <= 30 ? 'horário regular' : dp <= 60 ? 'bem variável' : 'muito variável'))));
@@ -2777,10 +2779,10 @@ function evSaude() {
 
   // FC de sono por semana
   const porSem = agrupar(nts.filter(x => x.fc != null), x => inicioSemanaDe(x.d)).slice(-26);
-  if (porSem.length >= 3) els.push(graficoLinha(porSem.map(([ini, l]) => ({ rot: fmtData(ini).slice(0, 5), v: mediaN(l.map(x => x.fc)), dica: `Semana de ${fmtData(ini).slice(0, 5)}: FC de repouso ${Math.round(mediaN(l.map(x => x.fc)))} bpm (${l.length} noite${l.length > 1 ? 's' : ''})` })),
+  if (porSem.length >= 3) corpo.push(graficoLinha(porSem.map(([ini, l]) => ({ rot: fmtData(ini).slice(0, 5), v: mediaN(l.map(x => x.fc)), dica: `Semana de ${fmtData(ini).slice(0, 5)}: FC de repouso ${Math.round(mediaN(l.map(x => x.fc)))} bpm (${l.length} noite${l.length > 1 ? 's' : ''})` })),
     { titulo: 'FC de repouso por semana (bpm): mais baixo é melhor', fmt: v => String(Math.round(v)) }));
   const sSem = agrupar(nts, x => inicioSemanaDe(x.d)).slice(-12);
-  if (sSem.length >= 3) els.push(h('section', { class: 'card' }, h('h2', null, 'Sono médio por semana'),
+  if (sSem.length >= 3) sono.push(h('section', { class: 'card' }, h('h2', null, 'Sono médio por semana'),
     graficoBarras(sSem.map(([ini, l], i) => ({ rot: fmtData(ini).slice(0, 5), v: mediaN(l.map(x => x.t)), atual: i === sSem.length - 1, txt: fmtH1(mediaN(l.map(x => x.t))) })), { sufixo: ' min' })));
 
   // treino × sono
@@ -2797,32 +2799,49 @@ function evSaude() {
   if (ps.length >= 7) {
     const fimP = ps[ps.length - 1][0], d7 = Array.from({ length: 14 }, (_, i) => somarDias(fimP, i - 13)), mapa = new Map(ps);
     const v7 = d7.map(d => mapa.get(d)?.s).filter(Boolean);
-    els.push(h('section', { class: 'card' }, h('h2', null, 'Passos por dia'),
+    corpo.push(h('section', { class: 'card' }, h('h2', null, 'Passos por dia'),
       h('p', { class: 'muted', style: 'margin:0' }, `${fmtData(d7[0]).slice(0, 5)} a ${fmtData(fimP).slice(0, 5)} · média ${fmtMil(mediaN(v7))} passos por dia`),
       graficoBarras(d7.map(d => { const v = mapa.get(d)?.s || 0; return { rot: d.slice(8), v, atual: d === fimP, txt: v ? (v / 1000).toFixed(1).replace('.', ',') : '' }; }), { sufixo: ' passos' })));
   }
 
+  // medidas extras do relógio (via Intervals.icu): um quadradinho por medida, em vez de uma lista comprida
   const extrasDias = Object.entries(S.saude.dias || {}).filter(([, v]) => v.ex).sort(([a], [b]) => a.localeCompare(b));
-  if (extrasDias.length) {
-    const chaves = Object.keys(ROT_EXTRAS).filter(k => extrasDias.some(([, v]) => ehNum(v.ex[k])));
-    const linhas = chaves.map(k => { const vs = extrasDias.filter(([, v]) => ehNum(v.ex[k])); const ult = vs[vs.length - 1];
-      const m14 = mediaN(vs.filter(([d]) => d >= somarDias(ult[0], -13)).map(([, v]) => v.ex[k]));
-      return h('div', { class: 'linha-extra' }, h('span', null, ROT_EXTRAS[k][0]), h('b', null, `${String(ult[1].ex[k]).replace('.', ',')} ${ROT_EXTRAS[k][1]}`.trim()),
-        h('span', { class: 'muted' }, `média 14 dias: ${m14.toFixed(1).replace('.', ',')} · ${fmtData(ult[0]).slice(0, 5)}`)); });
-    els.push(h('section', { class: 'card' }, h('h2', null, 'Outras medidas do relógio'),
-      h('p', { class: 'muted', style: 'margin:0 0 8px' }, 'Tudo o que o Intervals.icu recebeu do Zepp além do sono e dos passos. Só aparece o que o relógio enviou.'), ...linhas));
-  }
-  els.push(h('section', { class: 'card' }, h('p', { class: 'muted', style: 'margin:0 0 10px' },
-    `Dados até ${fmtData(S.saude.ate)} · ${nts.length} noites no total.`), botao(), guia), cartaoIntervals());
-  return els;
+  const tile = k => { const vs = extrasDias.filter(([, v]) => ehNum(v.ex[k])); if (!vs.length) return null; const ult1 = vs[vs.length - 1];
+    const m14 = mediaN(vs.filter(([d]) => d >= somarDias(ult1[0], -13)).map(([, v]) => v.ex[k]));
+    return evStat(ROT_EXTRAS[k][0], String(ult1[1].ex[k]).replace('.', ','), ROT_EXTRAS[k][1], `média 14d: ${m14.toFixed(1).replace('.', ',')}`); };
+  const grade = ks => { const t = ks.map(tile).filter(Boolean); return t.length ? h('div', { class: 'cr-stats', style: 'grid-template-columns:repeat(2,1fr)' }, ...t) : null; };
+  const serie = (k, titulo) => { const vs = extrasDias.filter(([, v]) => ehNum(v.ex[k])); if (vs.length < 3) return null;
+    const sem = agrupar(vs.map(([d, v]) => ({ d, v: v.ex[k] })), x => inicioSemanaDe(x.d)).slice(-26);
+    return sem.length >= 3 ? graficoLinha(sem.map(([ini, l]) => ({ rot: fmtData(ini).slice(0, 5), v: mediaN(l.map(x => x.v)), dica: `Semana de ${fmtData(ini).slice(0, 5)}: ${mediaN(l.map(x => x.v)).toFixed(1).replace('.', ',')}` })), { titulo, fmt: v => v.toFixed(0) }) : null; };
+  const hrvG = serie('hrv', 'VFC por semana (ms): mais alto é melhor'), cargaG = serie('ctl', 'Forma física (CTL) por semana');
+  const gCor = grade(['hrv', 'spO2', 'respiration']), gAtv = grade(['ctl', 'atl', 'vo2max']), gMed = grade(['weight', 'bodyFat', 'readiness', 'stress']);
+  const corpoFinal = [];
+  const blocoC = [porSem.length >= 3 && corpo.shift(), gCor, hrvG].filter(Boolean);
+  if (blocoC.length) corpoFinal.push(tit('Coração'), ...blocoC);
+  const blocoA = [...corpo, gAtv, cargaG].filter(Boolean);
+  if (blocoA.length) corpoFinal.push(tit('Atividade'), ...blocoA);
+  if (gMed) corpoFinal.push(tit('Medidas'), gMed);
+  if (!corpoFinal.length) corpoFinal.push(h('div', { class: 'aviso info' }, 'Sem dados de coração ou atividade ainda. Eles aparecem quando o relógio enviar.'));
+  const dados = [cartaoIntervals(), h('section', { class: 'card' }, h('h2', null, 'Arquivo do Zepp'), h('p', { class: 'muted', style: 'margin:0 0 10px' },
+    `Dados até ${fmtData(S.saude.ate)} · ${nts.length} noites no total. O arquivo traz o histórico completo e as fases do sono.`), botao(), guia)];
+  const sem = (lista, txt) => (lista.length ? lista : [h('div', { class: 'aviso info' }, txt)]);
+  return sub === 'sono' ? sem(sono, 'Sem noites registradas nesse período.') : sub === 'corpo' ? corpoFinal : sub === 'dados' ? dados : els;
 }
 
 function viewEvolucao() {
-  const modo = UI.evModo === 'corrida' || UI.evModo === 'saude' ? UI.evModo : 'academia';
+  const modo = UI.evModo === 'corrida' ? 'corrida' : 'academia';
   return [h('h1', null, 'Evolução'),
-    h('div', { class: 'seg' }, [['academia', 'Academia'], ['corrida', 'Corrida'], ['saude', 'Saúde']].map(([v, t]) =>
+    h('div', { class: 'seg' }, [['academia', 'Academia'], ['corrida', 'Corrida']].map(([v, t]) =>
       h('button', { type: 'button', class: modo === v ? 'ativo' : '', onclick: () => { UI.evModo = v; render(false); } }, t))),
-    ...(modo === 'corrida' ? evCorrida() : modo === 'saude' ? evSaude() : evAcademia())];
+    ...(modo === 'corrida' ? evCorrida() : evAcademia())];
+}
+
+function viewSaude() {
+  const abas = [['resumo', 'Resumo'], ['sono', 'Sono'], ['corpo', 'Corpo'], ['dados', 'Dados']];
+  const sub = abas.some(([v]) => v === UI.saudeSub) ? UI.saudeSub : 'resumo';
+  return [h('h1', null, 'Saúde'),
+    h('div', { class: 'seg' }, abas.map(([v, t]) => h('button', { type: 'button', class: sub === v ? 'ativo' : '', onclick: () => { UI.saudeSub = v; render(false); } }, t))),
+    ...evSaude(sub)];
 }
 
 function viewHistorico() {
@@ -2968,7 +2987,7 @@ function avisoSaude() { // 2.0.0: lembrete mensal para atualizar os dados do Zep
   if (d < 30) return null;
   return h('div', { class: 'aviso info' }, h('b', null, `Os dados do Zepp têm ${d} dias de atraso.`),
     ' Peça uma exportação nova no Zepp e importe aqui para manter sono e FC em dia.',
-    h('button', { type: 'button', class: 'btn-bloco', onclick: () => { UI.evModo = 'saude'; irPara('evolucao'); } }, 'Abrir Saúde'));
+    h('button', { type: 'button', class: 'btn-bloco', onclick: () => { irPara('saude'); } }, 'Abrir Saúde'));
 }
 function avisoBackup() {
   const d = diasSemBackup();
@@ -4290,7 +4309,7 @@ function lerUI() {
 }
 function restaurarUI(o) {
   if (!o) return;
-  if (['hoje', 'historico', 'evolucao', 'ajustes'].includes(o.aba)) UI.aba = o.aba;
+  if (['hoje', 'historico', 'evolucao', 'saude', 'ajustes'].includes(o.aba)) UI.aba = o.aba;
   if (o.dataManual && typeof o.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.data)) { UI.data = o.data; UI.dataManual = true; }
   UI.diaId = o.diaId && diaPorId(o.diaId) ? o.diaId : diaPadrao(UI.data);
   if (o.histModo === 'data' || o.histModo === 'ex') UI.histModo = o.histModo;
@@ -4359,6 +4378,7 @@ function render(manterScroll = true) {
   if (!S.plano) conteudo = viewBoasVindas();
   else if (UI.aba === 'historico') conteudo = viewHistorico();
   else if (UI.aba === 'evolucao') conteudo = viewEvolucao();
+  else if (UI.aba === 'saude') conteudo = viewSaude();
   else if (UI.aba === 'ajustes') conteudo = viewAjustes();
   else conteudo = viewHoje();
   $('#main').replaceChildren(...[].concat(conteudo).filter(Boolean));
