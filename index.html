@@ -388,13 +388,14 @@ dialog h2{font-size:24px;letter-spacing:-.03em}
    CONFIGURAÇÃO GERAL
    ========================================================================== */
 const APP_ID = 'treino-pwa';
-const APP_VERSAO = '1.9.0';
+const APP_VERSAO = '2.0.0';
 const CHAVES = {
   plano: 'treino.plano.v1',
   config: 'treino.config.v1',
   registros: 'treino.registros.v1',
   timer: 'treino.timer.v1',
-  sessoes: 'treino.sessoes.v1'
+  sessoes: 'treino.sessoes.v1',
+  saude: 'treino.saude.v1'
 };
 const DIAS_AVISO_BACKUP = 7;
 const HORAS_SESSAO_ESQUECIDA = 3;
@@ -551,7 +552,8 @@ const S = {
   plano: Armaz.ler(CHAVES.plano, null),
   config: Object.assign({}, CONFIG_PADRAO, Armaz.ler(CHAVES.config, {}) || {}),
   registros: Armaz.ler(CHAVES.registros, []),
-  sessoes: Armaz.ler(CHAVES.sessoes, [])      // 1.1.0: chave nova; ausente = nenhuma sessão
+  sessoes: Armaz.ler(CHAVES.sessoes, []),     // 1.1.0: chave nova; ausente = nenhuma sessão
+  saude: Armaz.ler(CHAVES.saude, null)        // 2.0.0: resumo por dia/noite vindo do Zepp: { v, importado_em, noites:{data:{}}, dias:{data:{}} }
 };
 if (!Array.isArray(S.registros)) S.registros = [];
 if (!Array.isArray(S.sessoes)) S.sessoes = [];
@@ -560,6 +562,7 @@ const salvarPlano = () => Armaz.gravar(CHAVES.plano, S.plano);
 const salvarConfig = () => Armaz.gravar(CHAVES.config, S.config);
 const salvarRegistros = () => Armaz.gravar(CHAVES.registros, S.registros);
 const salvarSessoes = () => Armaz.gravar(CHAVES.sessoes, S.sessoes);
+const salvarSaude = () => Armaz.gravar(CHAVES.saude, S.saude);
 
 function falhaGravacao() {
   UI.erroGravacao = true;
@@ -941,6 +944,7 @@ function viewHoje() {
       nEx > 0 && h('span', { class: 'pilula' }, `${nEx} exercício${nEx > 1 ? 's' : ''}`),
       previstas > 0 && h('span', { class: 'pilula' }, `${previstas} séries`),
       grupos.length > 0 && h('span', { class: 'pilula' }, grupos.slice(0, 3).map(nomeGrupo).join(' · ')),
+      noiteDe(data) && h('span', { class: 'pilula' }, `Sono ${fmtHoras(noiteDe(data).t)}`),
       dia.exercicios.some(x => x.tipo === 'corrida') && h('span', { class: 'pilula' }, corridaDoDia(data, dia.id) ? 'Corrida ✓' : 'Corrida')),
     previstas > 0 && (feitas > 0 || emAndamentoAqui) && h('div', { class: 'progresso' },
       h('div', { class: 'linha' }, h('span', null, 'Progresso'), h('b', null, `${feitas} de ${previstas} séries`)),
@@ -963,6 +967,8 @@ function viewHoje() {
   if (!S.config.data_inicio && !S.config.inicio_adiado) els.push(cardInicio());
   const aviso = avisoBackup();
   if (aviso) els.push(aviso);
+  const avSaude = avisoSaude();
+  if (avSaude) els.push(avSaude);
   const sPela = semanaPelaData(data);
   if (sPela != null && sPela < 1) els.push(h('div', { class: 'aviso info' }, `O plano começa em ${fmtData(S.config.data_inicio)}. Registros antes disso contam como semana 1.`));
   if (sPela != null && sPela > totalSemanas()) els.push(h('div', { class: 'aviso info' }, `As ${totalSemanas()} semanas do plano já passaram; a semana fica travada em ${totalSemanas()}.`));
@@ -2035,6 +2041,8 @@ function botaoRelogio(rotulo, aoLer) {
    ========================================================================== */
 async function importarCompartilhado(f) {
   if (!S.plano) return toast('Importe um plano antes de receber arquivos.', 'erro', 5000);
+  const cab = new Uint8Array(await f.slice(0, 2).arrayBuffer());
+  if (cab[0] === 0x50 && cab[1] === 0x4b) { await importarZepp(f); return; } // .zip: exportação do Zepp
   let res;
   try { res = await lerArquivoRelogio(f); } catch (e) { return toast(e.message || 'Não consegui ler o arquivo.', 'erro', 6000); }
   const ehCorrida = res.esporte === 'corrida' || res.esporte === 'caminhada' || (res.esporte !== 'forca' && res.distancia_km > 0.3);
@@ -2358,7 +2366,7 @@ function graficoBarras(itens, { sufixo = '' } = {}) {
   return h('div', null,
     h('div', { class: 'ev-barras' }, itens.map(i => h('div', { class: 'b' + (i.atual ? ' atual' : ''), title: `${i.rot}: ${fmtMil(i.v)}${sufixo}` },
       i.v > 0 && h('em', null, i.txt ?? fmtMil(i.v)), h('i', { style: `height:${Math.max(2, (i.v / max) * 82)}%` })))),
-    h('div', { class: 'ev-rot' }, itens.map(i => h('span', null, i.rot))));
+    h('div', { class: 'ev-rot' }, itens.map((i, k) => h('span', null, itens.length > 9 && (itens.length - 1 - k) % 2 ? '' : i.rot))));
 }
 
 // Linha simples: pontos {rot, v, dica}; mais alto = maior valor
@@ -2468,12 +2476,227 @@ function evCorrida() {
   return els;
 }
 
+
+/* ==========================================================================
+   SAÚDE (2.0.0): sono, FC de sono e passos vindos da exportação de dados do Zepp (.zip com senha).
+   O zip (AES-256 do WinZip) é aberto aqui mesmo; só resumos por noite/dia ficam guardados.
+   S.saude = { v:1, importado_em, ate, noites:{ 'AAAA-MM-DD' (dia em que acordou): { t, p, l, r, a, i, f, fm } },
+               dias:{ 'AAAA-MM-DD': { s (passos), fm (FC média), fr (FC mínima típica) } } }
+   t = minutos dormidos, p = profundo, l = leve, r = REM, a = acordado; i/f = hora de dormir/acordar ('HH:MM');
+   f = FC de sono (percentil 10), fm = FC média do sono.
+   ========================================================================== */
+const AES_SBOX = (() => { // tabela S-box gerada (corpo de Galois)
+  const sb = new Uint8Array(256); let p = 1, q = 1;
+  do { p = p ^ ((p << 1) & 0xff) ^ (p & 0x80 ? 0x1b : 0); q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 0xff; if (q & 0x80) q ^= 0x09;
+    const x = q ^ ((q << 1) | (q >> 7)) ^ ((q << 2) | (q >> 6)) ^ ((q << 3) | (q >> 5)) ^ ((q << 4) | (q >> 4)); sb[p] = (x ^ 0x63) & 0xff; } while (p !== 1);
+  sb[0] = 0x63; return sb;
+})();
+function aesChaveExpandida(chave) {
+  const nk = chave.length / 4, nr = nk + 6, w = new Uint8Array(16 * (nr + 1)); w.set(chave);
+  let rc = 1;
+  for (let i = nk; i < 4 * (nr + 1); i++) {
+    let t = w.slice((i - 1) * 4, i * 4);
+    if (i % nk === 0) { t = [AES_SBOX[t[1]] ^ rc, AES_SBOX[t[2]], AES_SBOX[t[3]], AES_SBOX[t[0]]]; rc = ((rc << 1) ^ (rc & 0x80 ? 0x1b : 0)) & 0xff; }
+    else if (nk > 6 && i % nk === 4) t = t.map(v => AES_SBOX[v]);
+    for (let j = 0; j < 4; j++) w[i * 4 + j] = w[(i - nk) * 4 + j] ^ t[j];
+  }
+  return { w, nr };
+}
+function aesBloco(ch, b) { // cifra um bloco de 16 bytes (só o sentido de cifrar: o modo CTR decifra cifrando)
+  const { w, nr } = ch, s = new Uint8Array(b), t = new Uint8Array(16);
+  const xt = v => ((v << 1) ^ (v & 0x80 ? 0x1b : 0)) & 0xff;
+  for (let i = 0; i < 16; i++) s[i] ^= w[i];
+  for (let r = 1; r <= nr; r++) {
+    for (let i = 0; i < 16; i++) t[i] = AES_SBOX[s[i]];
+    // ShiftRows
+    s[0] = t[0]; s[4] = t[4]; s[8] = t[8]; s[12] = t[12];
+    s[1] = t[5]; s[5] = t[9]; s[9] = t[13]; s[13] = t[1];
+    s[2] = t[10]; s[6] = t[14]; s[10] = t[2]; s[14] = t[6];
+    s[3] = t[15]; s[7] = t[3]; s[11] = t[7]; s[15] = t[11];
+    if (r < nr) for (let c = 0; c < 4; c++) { // MixColumns
+      const a0 = s[c * 4], a1 = s[c * 4 + 1], a2 = s[c * 4 + 2], a3 = s[c * 4 + 3], x = a0 ^ a1 ^ a2 ^ a3;
+      s[c * 4] = a0 ^ x ^ xt(a0 ^ a1); s[c * 4 + 1] = a1 ^ x ^ xt(a1 ^ a2); s[c * 4 + 2] = a2 ^ x ^ xt(a2 ^ a3); s[c * 4 + 3] = a3 ^ x ^ xt(a3 ^ a0);
+    }
+    for (let i = 0; i < 16; i++) s[i] ^= w[r * 16 + i];
+  }
+  return s;
+}
+async function zipAesDecifrar(dados, senha, forca) { // WinZip AES: sal + 2 bytes de verificação + dados + 10 bytes de autenticação
+  const salTam = { 1: 8, 2: 12, 3: 16 }[forca], chTam = { 1: 16, 2: 24, 3: 32 }[forca];
+  if (!salTam) throw new Error('Criptografia do zip não suportada.');
+  const sal = dados.subarray(0, salTam), ver = dados.subarray(salTam, salTam + 2), corpo = dados.subarray(salTam + 2, dados.length - 10);
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: sal, iterations: 1000, hash: 'SHA-1' }, base, (2 * chTam + 2) * 8));
+  if (bits[2 * chTam] !== ver[0] || bits[2 * chTam + 1] !== ver[1]) { const e = new Error('Senha do zip incorreta.'); e.senha = true; throw e; }
+  const ch = aesChaveExpandida(bits.subarray(0, chTam)), out = new Uint8Array(corpo.length), ctr = new Uint8Array(16);
+  for (let off = 0, n = 1; off < corpo.length; off += 16, n++) {
+    let v = n; for (let i = 0; i < 16 && v > 0; i++) { ctr[i] = v & 0xff; v = Math.floor(v / 256); } // contador de 128 bits, byte menos significativo primeiro
+    const ks = aesBloco(ch, ctr), m = Math.min(16, corpo.length - off);
+    for (let i = 0; i < m; i++) out[off + i] = corpo[off + i] ^ ks[i];
+  }
+  return out;
+}
+async function zipLer(buf, pedirSenha) { // → Map nome → Uint8Array (só os CSV que o app usa)
+  const u = new Uint8Array(buf), dv = new DataView(buf);
+  let e = u.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('Não é um arquivo .zip válido.');
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+  const usados = /^(SLEEP|SLEEP_MINUTE|HEARTRATE_AUTO|ACTIVITY)\//, saida = new Map(); let senha = null;
+  for (let k = 0; k < n; k++) {
+    const flag = dv.getUint16(p + 8, true); let met = dv.getUint16(p + 10, true);
+    const cs = dv.getUint32(p + 20, true), fn = dv.getUint16(p + 28, true), fe = dv.getUint16(p + 30, true), fc = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const nome = new TextDecoder().decode(u.subarray(p + 46, p + 46 + fn)); const ex = u.subarray(p + 46 + fn, p + 46 + fn + fe);
+    p += 46 + fn + fe + fc;
+    if (nome.endsWith('/') || !usados.test(nome)) continue;
+    const ini = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+    let dados = u.subarray(ini, ini + cs);
+    if (flag & 1) {
+      if (met !== 99) throw new Error('Este zip usa uma proteção antiga, sem suporte.');
+      let forca = 3; for (let q = 0; q + 4 <= ex.length;) { const id = ex[q] | (ex[q + 1] << 8), tam = ex[q + 2] | (ex[q + 3] << 8); if (id === 0x9901) { forca = ex[q + 8]; met = ex[q + 9] | (ex[q + 10] << 8); } q += 4 + tam; }
+      if (senha == null) { senha = await pedirSenha(); if (!senha) throw new Error('Importação cancelada.'); }
+      dados = await zipAesDecifrar(dados, senha, forca);
+    }
+    if (met === 8) dados = new Uint8Array(await new Response(new Blob([dados]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else if (met !== 0) throw new Error('Compressão do zip não suportada.');
+    saida.set(nome.split('/')[0], dados);
+  }
+  return saida;
+}
+function linhasCsv(bytes) { const t = new TextDecoder().decode(bytes).replace(/^﻿/, '').split(/\r?\n/); t.shift(); return t.filter(Boolean).map(l => l.split(',')); }
+const percentil = (v, q) => { if (!v.length) return null; const a = v.slice().sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(q * (a.length - 1)))]; };
+const mediaN = v => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : null);
+function resumirZepp(arqs) {
+  const noites = {}, dias = {};
+  const hm = iso => { const d = new Date(iso.replace(' ', 'T').replace('+0000', 'Z')); return Number.isNaN(d.getTime()) ? null : `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+  if (arqs.has('SLEEP')) for (const c of linhasCsv(arqs.get('SLEEP'))) { // date,deep,shallow,wake,start,stop,REM,naps
+    const p = +c[1], l = +c[2], a = +c[3], r = +c[6], t = p + l + r;
+    if (!RE_DATA.test(c[0]) || !(t > 0)) continue;
+    noites[c[0]] = { t, p, l, r, a, i: hm(c[4]), f: null, fe: hm(c[5]) };
+  }
+  if (arqs.has('SLEEP_MINUTE')) { // date,time,stage,hr,respiratory_rate — a noite é a do dia em que acordou
+    const porNoite = {};
+    for (const c of linhasCsv(arqs.get('SLEEP_MINUTE'))) {
+      const hr = +c[3]; if (!(hr > 30 && hr < 200)) continue;
+      const chave = +c[1].slice(0, 2) >= 12 ? somarDias(c[0], 1) : c[0];
+      (porNoite[chave] = porNoite[chave] || []).push(hr);
+    }
+    for (const [d, v] of Object.entries(porNoite)) if (noites[d] && v.length >= 30) { noites[d].f = percentil(v, 0.1); noites[d].fm = Math.round(mediaN(v)); }
+  }
+  if (arqs.has('HEARTRATE_AUTO')) {
+    const porDia = {};
+    for (const c of linhasCsv(arqs.get('HEARTRATE_AUTO'))) { const hr = +c[2]; if (hr > 30 && hr < 220) (porDia[c[0]] = porDia[c[0]] || []).push(hr); }
+    for (const [d, v] of Object.entries(porDia)) if (v.length >= 20) dias[d] = { fm: Math.round(mediaN(v)), fr: percentil(v, 0.05) };
+  }
+  if (arqs.has('ACTIVITY')) for (const c of linhasCsv(arqs.get('ACTIVITY'))) { const st = +c[1]; if (RE_DATA.test(c[0]) && st > 100) (dias[c[0]] = dias[c[0]] || {}).s = st; }
+  return { noites, dias };
+}
+async function importarZepp(arquivo) {
+  try {
+    const arqs = await zipLer(await arquivo.arrayBuffer(), async () => prompt('Senha do arquivo (vem no e-mail do Zepp):'));
+    if (!arqs.has('SLEEP') && !arqs.has('HEARTRATE_AUTO') && !arqs.has('ACTIVITY')) throw new Error('Este zip não parece ser a exportação do Zepp (faltam as pastas SLEEP, HEARTRATE_AUTO e ACTIVITY).');
+    const novo = resumirZepp(arqs);
+    const nN = Object.keys(novo.noites).length;
+    if (!nN && !Object.keys(novo.dias).length) throw new Error('Não encontrei dados de sono nem de batimentos no arquivo.');
+    const at = S.saude && S.saude.noites ? S.saude : { v: 1, noites: {}, dias: {} };
+    Object.assign(at.noites, novo.noites);
+    for (const [d, v] of Object.entries(novo.dias)) at.dias[d] = Object.assign(at.dias[d] || {}, v);
+    at.importado_em = dataHoraLocal();
+    at.ate = Object.keys(at.noites).concat(Object.keys(at.dias)).sort().pop();
+    S.saude = at; salvarSaude();
+    UI.evModo = 'saude'; irPara('evolucao');
+    toast(`Zepp: ${nN} noite${nN !== 1 ? 's' : ''} importada${nN !== 1 ? 's' : ''} ✓`, '', 4000);
+  } catch (e) {
+    if (e.message !== 'Importação cancelada.') toast(e.message || 'Não consegui ler o zip.', 'erro', 7000);
+  }
+}
+const fmtHoras = min => `${Math.floor(min / 60)}h${pad2(Math.round(min % 60))}`;
+const minDormir = hm => { const [h2, m2] = hm.split(':').map(Number); return (h2 * 60 + m2 - 18 * 60 + 1440) % 1440; }; // minutos desde 18:00
+const hmDeMin = m => { const t = ((Math.round(m) + 18 * 60) % 1440 + 1440) % 1440; return `${pad2(Math.floor(t / 60))}:${pad2(t % 60)}`; };
+const noiteDe = data => S.saude?.noites?.[data] || null; // noite que terminou na manhã de "data"
+function textoSono(data) {
+  const n = noiteDe(data); if (!n) return '';
+  return `Sono na noite anterior: ${fmtHoras(n.t)}${n.f != null ? ` · FC no sono ${n.f}` : ''}`;
+}
+
+function evSaude() {
+  const botao = () => {
+    const inFile = h('input', { type: 'file', hidden: true });
+    inFile.addEventListener('change', async () => { const f = inFile.files?.[0]; inFile.value = ''; if (f) await importarZepp(f); });
+    return h('span', null, h('button', { type: 'button', class: 'btn-pri btn-bloco', onclick: () => inFile.click() }, S.saude ? 'Atualizar com novo arquivo do Zepp' : 'Importar exportação do Zepp (.zip)'), inFile);
+  };
+  const guia = h('details', null, h('summary', null, 'Como pedir o arquivo no Zepp'),
+    h('p', { class: 'muted' }, 'Zepp → Perfil → Configurações → Segurança e privacidade das informações pessoais → Excluir conta e dados → Exportar dados (não toque em limpar nem excluir). O zip chega por e-mail, com a senha no corpo do e-mail. Escolha o período mais longo.'));
+  if (!S.saude || !Object.keys(S.saude.noites || {}).length) return [h('section', { class: 'card' }, h('h2', null, 'Saúde'),
+    h('p', { class: 'muted' }, 'Importe a exportação de dados do Zepp para ver sono, rotina de horários e FC de sono ao lado dos treinos. O arquivo é aberto no seu aparelho; só o resumo por noite fica guardado.'), botao(), guia)];
+
+  const nts = Object.entries(S.saude.noites).sort(([a], [b]) => a.localeCompare(b)).map(([d, n]) => Object.assign({ d }, n));
+  const ult = nts.slice(-14), ant = nts.slice(-28, -14);
+  const med = (l, k) => mediaN(l.map(x => x[k]).filter(v => ehNum(v)));
+  const fmtH1 = v => (v == null ? '—' : (v / 60).toFixed(1).replace('.', ','));
+  const els = [];
+  const fcU = med(ult, 'f'), fcA = med(ant, 'f');
+  els.push(h('div', { class: 'cr-stats' },
+    evStat('Sono (14 noites)', fmtH1(med(ult, 't')), 'h', ant.length ? `antes: ${fmtH1(med(ant, 't'))} h` : ''),
+    evStat('FC no sono', fcU != null ? String(Math.round(fcU)) : '—', 'bpm', fcA != null ? `antes: ${Math.round(fcA)}` : ''),
+    evStat('Dormiu 7h+', `${Math.round((ult.filter(x => x.t >= 420).length / Math.max(1, ult.length)) * 100)}`, '%', `${ult.filter(x => x.t < 360).length} noites < 6h`)));
+
+  els.push(h('section', { class: 'card' }, h('h2', null, 'Sono por noite'),
+    h('p', { class: 'muted', style: 'margin:0' }, 'Últimas 14 noites, em horas. A noite aparece no dia em que você acordou.'),
+    graficoBarras(ult.map((x, i) => ({ rot: x.d.slice(8), v: x.t, atual: i === ult.length - 1, txt: (x.t / 60).toFixed(1).replace('.', ',') })), { sufixo: ' min' })));
+
+  // fases
+  const tp = med(ult, 'p') || 0, tl = med(ult, 'l') || 0, tr = med(ult, 'r') || 0, tt = tp + tl + tr || 1;
+  els.push(h('section', { class: 'card' }, h('h2', null, 'Fases do sono'),
+    h('p', { class: 'muted', style: 'margin:0' }, 'Média das últimas 14 noites.'),
+    [['Profundo', tp], ['Leve', tl], ['REM', tr]].map(([nome, v]) => h('div', { class: 'ev-grupo' }, h('span', null, nome),
+      h('div', { class: 'tr' }, h('i', { style: `width:${Math.round((v / tt) * 100)}%` })), h('b', null, `${Math.round((v / tt) * 100)}%`))),
+    h('p', { class: 'muted' }, `Profundo ${fmtHoras(tp)} · Leve ${fmtHoras(tl)} · REM ${fmtHoras(tr)}`)));
+
+  // rotina
+  const comHora = ult.filter(x => x.i && x.fe);
+  if (comHora.length >= 3) {
+    const dm = comHora.map(x => minDormir(x.i)), am = comHora.map(x => minDormir(x.fe));
+    const m1 = mediaN(dm), dp = Math.sqrt(mediaN(dm.map(v => (v - m1) ** 2)));
+    els.push(h('section', { class: 'card' }, h('h2', null, 'Rotina de sono'),
+      h('div', { class: 'cr-stats', style: 'grid-template-columns:repeat(3,1fr)' },
+        evStat('Dorme às', hmDeMin(m1), '', 'média'), evStat('Acorda às', hmDeMin(mediaN(am)), '', 'média'),
+        evStat('Variação', `±${Math.round(dp)}`, 'min', dp <= 30 ? 'horário regular' : dp <= 60 ? 'bem variável' : 'muito variável'))));
+  }
+
+  // FC de sono por semana
+  const porSem = agrupar(nts.filter(x => x.f != null), x => inicioSemanaDe(x.d)).slice(-26);
+  if (porSem.length >= 3) els.push(graficoLinha(porSem.map(([ini, l]) => ({ rot: fmtData(ini).slice(0, 5), v: mediaN(l.map(x => x.f)), dica: `Semana de ${fmtData(ini).slice(0, 5)}: FC no sono ${Math.round(mediaN(l.map(x => x.f)))} bpm (${l.length} noite${l.length > 1 ? 's' : ''})` })),
+    { titulo: 'FC no sono por semana (bpm): mais baixo é melhor', fmt: v => String(Math.round(v)) }));
+  const sSem = agrupar(nts, x => inicioSemanaDe(x.d)).slice(-12);
+  if (sSem.length >= 3) els.push(h('section', { class: 'card' }, h('h2', null, 'Sono médio por semana'),
+    graficoBarras(sSem.map(([ini, l], i) => ({ rot: fmtData(ini).slice(0, 5), v: mediaN(l.map(x => x.t)), atual: i === sSem.length - 1, txt: fmtH1(mediaN(l.map(x => x.t))) })), { sufixo: ' min' })));
+
+  // treino × sono
+  const diasTreino = new Set([...S.registros.map(r => r.data), ...Sessao.finalizadas().map(s => s.data)]);
+  const apos = nts.filter(x => diasTreino.has(somarDias(x.d, -1))), semT = nts.filter(x => !diasTreino.has(somarDias(x.d, -1)));
+  if (apos.length >= 4 && semT.length >= 4) els.push(h('section', { class: 'card' }, h('h2', null, 'Treino e sono'),
+    h('p', { class: 'muted', style: 'margin:0' }, 'A noite depois de um dia com treino registrado, comparada com as outras noites.'),
+    h('div', { class: 'cr-stats', style: 'grid-template-columns:repeat(2,1fr)' },
+      evStat('Após treino', fmtH1(med(apos, 't')), 'h', `FC no sono ${med(apos, 'f') != null ? Math.round(med(apos, 'f')) : '—'} · ${apos.length} noites`),
+      evStat('Sem treino', fmtH1(med(semT, 't')), 'h', `FC no sono ${med(semT, 'f') != null ? Math.round(med(semT, 'f')) : '—'} · ${semT.length} noites`))));
+
+  // passos
+  const ps = Object.entries(S.saude.dias || {}).filter(([, v]) => v.s).sort(([a], [b]) => a.localeCompare(b));
+  if (ps.length >= 7) { const u7 = ps.slice(-7);
+    els.push(h('section', { class: 'card' }, h('h2', null, 'Passos por dia'), h('p', { class: 'muted', style: 'margin:0' }, `Média dos últimos 7 dias: ${fmtMil(mediaN(u7.map(([, v]) => v.s)))}`),
+      graficoBarras(u7.map(([d, v], i) => ({ rot: d.slice(8), v: v.s, atual: i === u7.length - 1, txt: (v.s / 1000).toFixed(1).replace('.', ',') })), { sufixo: ' passos' }))); }
+
+  els.push(h('section', { class: 'card' }, h('p', { class: 'muted', style: 'margin:0 0 10px' },
+    `Dados do Zepp até ${fmtData(S.saude.ate)} · importados em ${fmtData(S.saude.importado_em.slice(0, 10))} · ${nts.length} noites.`), botao(), guia));
+  return els;
+}
+
 function viewEvolucao() {
-  const modo = UI.evModo === 'corrida' ? 'corrida' : 'academia';
+  const modo = UI.evModo === 'corrida' || UI.evModo === 'saude' ? UI.evModo : 'academia';
   return [h('h1', null, 'Evolução'),
-    h('div', { class: 'seg' }, [['academia', 'Academia'], ['corrida', 'Corrida']].map(([v, t]) =>
+    h('div', { class: 'seg' }, [['academia', 'Academia'], ['corrida', 'Corrida'], ['saude', 'Saúde']].map(([v, t]) =>
       h('button', { type: 'button', class: modo === v ? 'ativo' : '', onclick: () => { UI.evModo = v; render(false); } }, t))),
-    ...(modo === 'corrida' ? evCorrida() : evAcademia())];
+    ...(modo === 'corrida' ? evCorrida() : modo === 'saude' ? evSaude() : evAcademia())];
 }
 
 function viewHistorico() {
@@ -2510,6 +2733,7 @@ function histPorData() {
     return h('section', { class: 'card', 'data-data': data },
       h('h3', null, `${cap(NOMES_DIA_CURTO[diaDaSemana(data)])}, ${fmtData(data)}`),
       h('p', { class: 'muted' }, `${dia ? dia.nome : 'Dia ' + diaId} · semana ${semanas} · ${series.length} série${series.length !== 1 ? 's' : ''}${cors.length ? ' · corrida' : ''}`),
+      textoSono(data) && h('p', { class: 'muted' }, textoSono(data)),
       sess.map(blocoSessaoHist),
       cors.map(r => h('div', { class: 'hist-ex' }, h('div', { class: 'hist-nome' }, 'Corrida'),
         h('div', { class: 'chips' }, h('button', { type: 'button', class: 'chip', onclick: () => abrirCorridaNoDia(r) }, textoCorrida(r))),
@@ -2577,7 +2801,7 @@ function histPorExercicio() {
 function montarBackup() {
   // versao_backup 2 (1.1.0): + "sessoes". Backup 1 (sem sessoes) continua restaurando.
   return { app: APP_ID, tipo: 'backup', versao_backup: 2, versao_app: APP_VERSAO, exportado_em: dataHoraLocal(),
-    plano: S.plano, config: S.config, registros: S.registros, sessoes: S.sessoes };
+    plano: S.plano, config: S.config, registros: S.registros, sessoes: S.sessoes, saude: S.saude };
 }
 function arquivoBackup() {
   return { json: JSON.stringify(montarBackup(), null, 2), nome: `treino-backup-${hoje()}.json` };
@@ -2611,6 +2835,14 @@ async function compartilharBackup() {
 function diasSemBackup() {
   const ref = S.config.ultimo_export || S.config.criado_em;
   return ref ? diasEntre(ref.slice(0, 10), hoje()) : null;
+}
+function avisoSaude() { // 2.0.0: lembrete mensal para atualizar os dados do Zepp
+  if (!S.saude?.importado_em) return null;
+  const d = diasEntre(S.saude.importado_em.slice(0, 10), hoje());
+  if (d < 30) return null;
+  return h('div', { class: 'aviso info' }, h('b', null, `Faz ${d} dias que você não atualiza os dados do Zepp.`),
+    ' Peça uma exportação nova no Zepp e importe aqui para manter sono e FC em dia.',
+    h('button', { type: 'button', class: 'btn-bloco', onclick: () => { UI.evModo = 'saude'; irPara('evolucao'); } }, 'Abrir Saúde'));
 }
 function avisoBackup() {
   const d = diasSemBackup();
@@ -2681,6 +2913,7 @@ function importarBackup(b, saida) {
     return n;
   });
   S.sessoes = Array.isArray(b.sessoes) ? b.sessoes.map(s => Object.assign({}, s)) : []; // backup 1.0.0: sem sessões
+  if (b.saude && typeof b.saude === 'object' && b.saude.noites) { S.saude = b.saude; salvarSaude(); }
   const ok = salvarPlano() & salvarConfig() & salvarRegistros() & salvarSessoes();
   UI.rascunhos = {};
   UI.diaId = diaPadrao(UI.data);
@@ -2832,7 +3065,7 @@ function apagarTudo() {
   if (!confirm('Tem certeza? Sem backup, não dá para recuperar.')) return;
   Timer.parar(); Sessao.parar();
   Object.values(CHAVES).forEach(k => Armaz.apagar(k));
-  S.plano = null; S.config = Object.assign({}, CONFIG_PADRAO); S.registros = []; S.sessoes = [];
+  S.plano = null; S.config = Object.assign({}, CONFIG_PADRAO); S.registros = []; S.sessoes = []; S.saude = null;
   UI.rascunhos = {}; UI.aba = 'hoje';
   toast('Dados apagados');
   render(false);
