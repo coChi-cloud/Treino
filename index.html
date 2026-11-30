@@ -56,7 +56,7 @@ button:active{transform:scale(.96)}
 button:disabled{opacity:.4}
 .btn-pri{background:var(--txt);border-color:var(--txt);color:#0A0A0B}
 .btn-perigo{background:transparent;border-color:rgba(255,69,58,.6);color:var(--err)}
-.btn-bloco{display:flex;width:100%;margin-top:10px}
+.linha-extra{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.linha-extra .muted{grid-column:1/-1;font-size:12px}.btn-bloco{display:flex;width:100%;margin-top:10px}
 .acoes{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .acoes>*{flex:1 1 140px}
 input,textarea,select{font:inherit;font-size:17px;color:var(--txt);background:var(--campo);border:1px solid var(--borda);
@@ -388,7 +388,7 @@ dialog h2{font-size:24px;letter-spacing:-.03em}
    CONFIGURAÇÃO GERAL
    ========================================================================== */
 const APP_ID = 'treino-pwa';
-const APP_VERSAO = '2.1.0';
+const APP_VERSAO = '2.2.0';
 const CHAVES = {
   plano: 'treino.plano.v1',
   config: 'treino.config.v1',
@@ -2603,7 +2603,7 @@ async function importarZepp(arquivo) {
     Object.assign(at.noites, novo.noites);
     for (const [d, v] of Object.entries(novo.dias)) at.dias[d] = Object.assign(at.dias[d] || {}, v);
     at.importado_em = dataHoraLocal();
-    at.ate = Object.keys(at.noites).concat(Object.keys(at.dias)).sort().pop();
+    at.ate = Object.keys(at.noites).concat(Object.keys(at.dias).filter(k => ehNum(at.dias[k].s))).sort().pop();
     S.saude = at; salvarSaude();
     UI.evModo = 'saude'; irPara('evolucao');
     toast(`Zepp: ${nN} noite${nN !== 1 ? 's' : ''} importada${nN !== 1 ? 's' : ''} ✓`, '', 4000);
@@ -2624,6 +2624,8 @@ function textoSono(data) {
 /* Sincronização automática pelo Intervals.icu (2.1.0): o Zepp envia sono, FC de repouso e passos para lá;
    o app busca com o ID do atleta + chave da API (guardados só neste aparelho). */
 const INTERVALS_MIN_ENTRE_SYNCS = 30;
+const CAMPOS_EXTRAS_INTERVALS = ['hrv', 'hrvSDNN', 'spO2', 'respiration', 'vo2max', 'weight', 'bodyFat', 'readiness', 'stress', 'ctl', 'atl', 'rampRate', 'systolic', 'diastolic', 'kcalConsumed'];
+const ROT_EXTRAS = { hrv: ['VFC (RMSSD)', 'ms'], hrvSDNN: ['VFC (SDNN)', 'ms'], spO2: ['Oxigênio no sangue', '%'], respiration: ['Respiração', 'rpm'], vo2max: ['VO₂ máx', ''], weight: ['Peso', 'kg'], bodyFat: ['Gordura corporal', '%'], readiness: ['Prontidão', ''], stress: ['Estresse', ''], ctl: ['Forma física (CTL)', ''], atl: ['Fadiga (ATL)', ''] };
 async function sincronizarIntervals({ silencioso = false, forcar = false } = {}) {
   const cfg = S.intervals; if (!cfg?.id || !cfg?.chave || !navigator.onLine) return false;
   const ag = Date.now();
@@ -2638,6 +2640,8 @@ async function sincronizarIntervals({ silencioso = false, forcar = false } = {})
     if (r.status === 401 || r.status === 403) throw new Error('O Intervals.icu recusou o ID ou a chave. Confira em Settings → Developer Settings.');
     if (!r.ok) throw new Error(`Intervals.icu respondeu ${r.status}.`);
     const lista = await r.json();
+    let nAt = 0;
+    try { nAt = await sincronizarAtividadesIntervals(cfg, oldest); } catch { /* corridas são um extra: falha aqui não derruba o resto */ }
     const at = S.saude && S.saude.noites ? S.saude : { v: 1, noites: {}, dias: {} };
     let nN = 0;
     for (const w of Array.isArray(lista) ? lista : []) {
@@ -2650,19 +2654,44 @@ async function sincronizarIntervals({ silencioso = false, forcar = false } = {})
         if (ehNum(w.sleepScore)) n.sc = Math.round(w.sleepScore);
         if (ehNum(w.restingHR) && w.restingHR > 0) n.rp = Math.round(w.restingHR);
       }
+      if (ehNum(w.avgSleepingHR) && w.avgSleepingHR > 0 && at.noites[d] && (at.noites[d].src === 'i' || at.noites[d].f == null)) at.noites[d].f = Math.round(w.avgSleepingHR);
+      const ex = {}; // medidas extras: só guarda o que o relógio realmente enviou
+      for (const k of CAMPOS_EXTRAS_INTERVALS) if (ehNum(w[k]) && w[k] !== 0) ex[k] = Math.round(w[k] * 100) / 100;
+      if (Object.keys(ex).length) { const x = (at.dias[d] = at.dias[d] || {}); x.ex = Object.assign(x.ex || {}, ex); }
       if (ehNum(w.steps) && w.steps > 100) { const x = (at.dias[d] = at.dias[d] || {}); if (x.s == null || x.src_s === 'i') { x.s = Math.round(w.steps); x.src_s = 'i'; } }
     }
     at.sync_ms = ag; at.sync_em = dataHoraLocal();
     at.importado_em = at.importado_em || at.sync_em;
     at.ate = Object.keys(at.noites).concat(Object.keys(at.dias)).sort().pop();
     S.saude = at; salvarSaude();
-    if (!silencioso) toast(nN ? `Intervals: ${nN} noite${nN > 1 ? 's' : ''} nova${nN > 1 ? 's' : ''} ✓` : 'Intervals: tudo em dia ✓');
+    if (!silencioso || nAt) toast([nN && `${nN} noite${nN > 1 ? 's' : ''}`, nAt && `${nAt} corrida${nAt > 1 ? 's' : ''}`].filter(Boolean).map((t, i) => (i ? t : 'Intervals: ' + t)).join(' e ') + (nN || nAt ? ' nova' + (nN + nAt > 1 ? 's' : '') + ' ✓' : 'Intervals: tudo em dia ✓'));
     if (UI.aba === 'evolucao' && UI.evModo === 'saude') render();
     return true;
   } catch (e) {
     if (!silencioso) toast(e.message && !/fetch/i.test(e.message) ? e.message : 'Não consegui falar com o Intervals.icu.', 'erro', 6000);
     return false;
   } finally { UI.sincronizando = false; }
+}
+
+/* Corridas do relógio via Intervals.icu: só entram se aquele dia ainda não tem corrida registrada (não duplica com o .fit nem com o que você digitou). */
+async function sincronizarAtividadesIntervals(cfg, oldest) {
+  const dia = S.plano && diasDoPlano().find(ehDiaCorrida); if (!dia) return 0;
+  const r = await fetch(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(cfg.id)}/activities?oldest=${oldest}&newest=${hoje()}`,
+    { headers: { Authorization: 'Basic ' + btoa('API_KEY:' + cfg.chave) } });
+  if (!r.ok) return 0;
+  const lista = await r.json(); let n = 0;
+  for (const a of Array.isArray(lista) ? lista : []) {
+    if (!/^(Run|VirtualRun|TrailRun)$/.test(a.type || '')) continue;
+    const data = String(a.start_date_local || '').slice(0, 10); if (!RE_DATA.test(data)) continue;
+    if (!(a.distance > 300) || !(a.moving_time > 0)) continue;
+    if (corridaDoDia(data, dia.id)) continue;
+    const cad = ehNum(a.average_cadence) ? Math.round(a.average_cadence < 130 ? a.average_cadence * 2 : a.average_cadence) : null;
+    const v = { distancia_km: Math.round(a.distance / 10) / 100, tempo_s: Math.round(a.moving_time), fc_media: ehNum(a.average_heartrate) ? Math.round(a.average_heartrate) : null,
+      fc_max: ehNum(a.max_heartrate) ? Math.round(a.max_heartrate) : null, obs: '', calorias: ehNum(a.calories) ? Math.round(a.calories) : null,
+      subida_m: ehNum(a.total_elevation_gain) ? Math.round(a.total_elevation_gain) : null, cadencia_spm: cad, fonte: 'Intervals.icu', inicio_relogio: a.start_date || null };
+    if (salvarCorrida(v, data, dia, null)) n++;
+  }
+  return n;
 }
 function cartaoIntervals() {
   if (S.intervals?.id) {
@@ -2773,6 +2802,16 @@ function evSaude() {
       graficoBarras(d7.map(d => { const v = mapa.get(d)?.s || 0; return { rot: d.slice(8), v, atual: d === fimP, txt: v ? (v / 1000).toFixed(1).replace('.', ',') : '' }; }), { sufixo: ' passos' })));
   }
 
+  const extrasDias = Object.entries(S.saude.dias || {}).filter(([, v]) => v.ex).sort(([a], [b]) => a.localeCompare(b));
+  if (extrasDias.length) {
+    const chaves = Object.keys(ROT_EXTRAS).filter(k => extrasDias.some(([, v]) => ehNum(v.ex[k])));
+    const linhas = chaves.map(k => { const vs = extrasDias.filter(([, v]) => ehNum(v.ex[k])); const ult = vs[vs.length - 1];
+      const m14 = mediaN(vs.filter(([d]) => d >= somarDias(ult[0], -13)).map(([, v]) => v.ex[k]));
+      return h('div', { class: 'linha-extra' }, h('span', null, ROT_EXTRAS[k][0]), h('b', null, `${String(ult[1].ex[k]).replace('.', ',')} ${ROT_EXTRAS[k][1]}`.trim()),
+        h('span', { class: 'muted' }, `média 14 dias: ${m14.toFixed(1).replace('.', ',')} · ${fmtData(ult[0]).slice(0, 5)}`)); });
+    els.push(h('section', { class: 'card' }, h('h2', null, 'Outras medidas do relógio'),
+      h('p', { class: 'muted', style: 'margin:0 0 8px' }, 'Tudo o que o Intervals.icu recebeu do Zepp além do sono e dos passos. Só aparece o que o relógio enviou.'), ...linhas));
+  }
   els.push(h('section', { class: 'card' }, h('p', { class: 'muted', style: 'margin:0 0 10px' },
     `Dados até ${fmtData(S.saude.ate)} · ${nts.length} noites no total.`), botao(), guia), cartaoIntervals());
   return els;
