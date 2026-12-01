@@ -455,7 +455,7 @@ h1{font-size:32px;margin:6px 4px 16px}
    CONFIGURAÇÃO GERAL
    ========================================================================== */
 const APP_ID = 'treino-pwa';
-const APP_VERSAO = '2.4.0';
+const APP_VERSAO = '2.4.1';
 const CHAVES = {
   plano: 'treino.plano.v1',
   config: 'treino.config.v1',
@@ -2738,13 +2738,19 @@ async function sincronizarIntervals({ silencioso = false, forcar = false } = {})
     }
     at.sync_ms = ag; at.sync_em = dataHoraLocal();
     at.importado_em = at.importado_em || at.sync_em;
-    at.ate = Object.keys(at.noites).concat(Object.keys(at.dias)).sort().pop();
+    at.ate = Object.keys(at.noites).concat(Object.keys(at.dias).filter(k => ehNum(at.dias[k].s))).sort().pop();
     S.saude = at; salvarSaude();
+    if (S.intervals.erro) { delete S.intervals.erro; Armaz.gravar(CHAVES.intervals, S.intervals); }
+    at.ult_noite_i = Object.keys(at.noites).filter(k => at.noites[k].src === 'i' || ehNum(at.noites[k].sc)).sort().pop() || null;
+    at.n_resp = Array.isArray(lista) ? lista.length : 0; at.n_sono = (Array.isArray(lista) ? lista : []).filter(w => ehNum(w.sleepSecs) && w.sleepSecs > 1800).length;
     if (!silencioso || nAt) toast([nN && `${nN} noite${nN > 1 ? 's' : ''}`, nAt && `${nAt} corrida${nAt > 1 ? 's' : ''}`].filter(Boolean).map((t, i) => (i ? t : 'Intervals: ' + t)).join(' e ') + (nN || nAt ? ' nova' + (nN + nAt > 1 ? 's' : '') + ' ✓' : 'Intervals: tudo em dia ✓'));
     if (UI.aba === 'saude') render(false);
     return true;
   } catch (e) {
-    if (!silencioso) toast(e.message && !/fetch/i.test(e.message) ? e.message : 'Não consegui falar com o Intervals.icu.', 'erro', 6000);
+    const msg = e.message && !/fetch/i.test(e.message) ? e.message : 'Não consegui falar com o Intervals.icu (sem internet ou site fora do ar).';
+    S.intervals.erro = { msg, em: dataHoraLocal(), auth: /recusou/.test(msg) }; Armaz.gravar(CHAVES.intervals, S.intervals);
+    if (!silencioso) toast(msg, 'erro', 6000);
+    if (UI.aba === 'saude') render(false);
     return false;
   } finally { UI.sincronizando = false; }
 }
@@ -2773,7 +2779,10 @@ function cartaoIntervals() {
   if (S.intervals?.id) {
     const sy = S.saude?.sync_em;
     return h('section', { class: 'card' }, h('h2', null, 'Sincronização automática'),
-      h('p', { class: 'muted', style: 'margin:0 0 10px' }, `Intervals.icu (${S.intervals.id}) · ${sy ? 'última em ' + fmtData(sy.slice(0, 10)).slice(0, 5) + ' às ' + sy.slice(11, 16) : 'ainda não sincronizou'}. O app busca sozinho ao abrir.`),
+      h('p', { class: 'muted', style: 'margin:0 0 10px' }, `Intervals.icu (${S.intervals.id}) · ${sy ? 'última busca ' + fmtData(sy.slice(0, 10)).slice(0, 5) + ' às ' + sy.slice(11, 16) : 'ainda não sincronizou'}${S.saude?.ult_noite_i ? ` · última noite recebida: ${fmtData(S.saude.ult_noite_i).slice(0, 5)}` : ''}.`),
+      ehNum(S.saude?.n_resp) && !S.intervals.erro && h('p', { class: 'muted', style: 'margin:0 0 10px' }, `Na última busca: ${S.saude.n_resp} dias recebidos, ${S.saude.n_sono} com sono.`),
+      S.intervals.erro && h('div', { class: 'aviso warn', style: 'margin:0 0 10px' }, h('b', null, `Falhou em ${fmtData(S.intervals.erro.em.slice(0, 10)).slice(0, 5)} às ${S.intervals.erro.em.slice(11, 16)}: `), S.intervals.erro.msg,
+        S.intervals.erro.auth && ' Se você gerou uma chave nova, toque em Desconectar e conecte de novo com ela.'),
       h('div', { class: 'acoes' },
         h('button', { type: 'button', class: 'btn-pri', onclick: async () => { await sincronizarIntervals({ forcar: true }); render(); } }, 'Sincronizar agora'),
         h('button', { type: 'button', onclick: () => { if (!confirm('Desconectar o Intervals.icu? Os dados já importados continuam no app.')) return; S.intervals = null; Armaz.apagar(CHAVES.intervals); render(); } }, 'Desconectar')));
@@ -2814,6 +2823,9 @@ function evSaude(sub = 'resumo') {
   const els = [], sono = [], corpo = [];
   const tit = t => h('h3', { class: 'sec-tit' }, t);
   const defasado = diasEntre(fimN, hoje());
+  if (S.intervals?.erro) els.push(h('div', { class: 'aviso warn' }, h('b', null, 'A sincronização com o Intervals.icu está falhando. '), S.intervals.erro.msg, ' ',
+    h('button', { type: 'button', onclick: () => { UI.saudeSub = 'dados'; render(false); } }, 'Ver em Dados')));
+  else if (S.intervals?.id && defasado > 1) els.push(h('div', { class: 'aviso info' }, `A última noite recebida é de ${fmtData(fimN).slice(0, 5)}. O Intervals.icu ainda não recebeu as noites seguintes do Zepp — abra o app Zepp para ele sincronizar.`));
   if (defasado > 3 && !S.intervals?.id) els.push(h('div', { class: 'aviso info' }, h('b', null, `Os dados do Zepp vão até ${fmtData(fimN).slice(0, 5)} (faz ${defasado} dias).`),
     ' O que aparece aqui é o período do último arquivo importado. Importe um arquivo novo para incluir as noites mais recentes.'));
   const fcv = x => (ehNum(x.f) ? x.f : ehNum(x.rp) ? x.rp : null); nts.forEach(x => { x.fc = fcv(x); });
