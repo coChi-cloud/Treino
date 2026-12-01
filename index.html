@@ -298,7 +298,7 @@ button.link{background:none;border:0;padding:0;min-height:0;color:var(--txt);tex
   background:rgba(28,28,30,.66);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
   border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 30px rgba(0,0,0,.5)}
 #nav[hidden]{display:none}
-#nav button{width:54px;height:48px;min-height:48px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--txt)}
+#nav button{width:50px;height:48px;min-height:48px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--txt)}
 #nav button.ativo{background:var(--txt);color:#0A0A0B}
 #nav svg{width:22px;height:22px}
 
@@ -413,6 +413,63 @@ h1{font-size:32px;margin:6px 4px 16px}
 .aviso button{width:100%;margin-top:12px}
 /* Ajustes */
 .versao{text-align:center;font-size:13px;color:var(--muted2);margin:18px 0 0}
+
+/* 2.5.0: Histórico para conferência */
+.filtros{display:flex;gap:8px;margin:0 2px 6px}
+.filtros button{min-height:38px;padding:0 16px;font-size:14px;border-radius:999px}
+.filtros button.ativo{background:var(--txt);color:#0b0b0c;border-color:transparent}
+.hd-semana{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:20px 6px 10px}
+.hd-semana b{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.hd-semana span{font-size:12.5px;color:var(--muted)}
+.hd-cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hd-cab h3{margin:0;font-size:20px;letter-spacing:-.02em}
+.hd-cab .muted{font-size:13px}
+.hd-sono{margin:3px 0 0;font-size:13px}
+.hd-bloco{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)}
+.hd-tit{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hd-tit b{font-size:16.5px}
+.hd-tit span{font-family:var(--num);font-size:15.5px;text-align:right}
+.hd-meta{margin:4px 0 0;font-size:13px;line-height:1.4}
+.hd-exs{margin-top:12px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);overflow:hidden}
+.hd-ex>summary{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;min-height:0;padding:10px 12px}
+.hd-ex>summary::before{display:none}
+.hd-ex+.hd-ex{border-top:1px solid rgba(255,255,255,.06)}
+.hd-ex[open]{background:rgba(255,255,255,.03)}
+.hd-ex .n{grid-column:1;font-size:14.5px;font-weight:600;line-height:1.25}
+.hd-ex .s{grid-column:1;font-size:13px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.hd-ex .d{grid-column:2;grid-row:1/3;font-style:normal;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--muted);white-space:nowrap}
+.hd-ex .d.up{color:#86e3a8;background:rgba(134,227,168,.12)}
+.hd-ex .d.down{color:#ffb39f;background:rgba(255,90,54,.13)}
+.hd-ex .chips{padding:0 12px 12px}
+.hd-acoes{margin-top:12px}
+.hd-acoes .chip{min-height:38px;font-size:14px}
+
+/* 2.5.0: Início */
+.ini-topo{margin:6px 4px 16px}
+.ini-topo h1{margin:2px 0 0}
+.ini-prox h2{font-size:34px;letter-spacing:-.03em;margin:4px 0 4px;line-height:1.05}
+.ini-prox>p.muted{font-size:14.5px;margin:0 0 14px}
+.ini-plano{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-size:13px;color:var(--muted)}
+.ini-plano .tr{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.ini-plano .tr i{display:block;height:100%;border-radius:999px;background:var(--vivo)}
+.ini-outros{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ini-outros .chip{min-height:36px;font-size:13.5px}
+.ini-cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.ini-cab h2{margin:0}
+.ini-cab .muted{font-size:13px}
+.ini-dias .sd.perdeu em{color:var(--muted2)}
+.pts b.pp{width:6px;height:6px;box-sizing:border-box;border-radius:50%;background:transparent!important;border:1.5px solid var(--muted2)}
+.ini-stats{margin:14px 0 0;grid-template-columns:repeat(2,1fr)}
+.ini-saude{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.ini-saude-l{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px}
+.ini-saude-l div{display:flex;flex-direction:column}
+.ini-saude-l b{font-family:var(--num);font-size:26px;font-weight:500;line-height:1.1}
+.ini-saude-l span{font-size:11.5px;color:var(--muted);margin-top:2px}
+.ini-ult{display:grid;grid-template-columns:62px 1fr;gap:0 12px;width:100%;text-align:left;padding:12px 0;border:0;border-top:1px solid rgba(255,255,255,.07);border-radius:0;background:transparent;color:inherit;font:inherit;min-height:0}
+.ini-ult .r{grid-row:1/3;font-size:12.5px;color:var(--muted);align-self:center}
+.ini-ult b{font-size:15.5px}
+.ini-ult .muted{font-size:13px}
+.ini-link{min-height:32px;padding:0 12px;font-size:13px;border-radius:999px}
 </style>
 </head>
 <body>
@@ -441,7 +498,8 @@ h1{font-size:32px;margin:6px 4px 16px}
 </div>
 </div>
 <nav id="nav" hidden aria-label="Navegação">
-  <button type="button" data-aba="hoje" aria-label="Hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+  <button type="button" data-aba="inicio" aria-label="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></svg></button>
+  <button type="button" data-aba="hoje" aria-label="Treino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
   <button type="button" data-aba="historico" aria-label="Histórico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg></button>
   <button type="button" data-aba="evolucao" aria-label="Evolução"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></button>
   <button type="button" data-aba="saude" aria-label="Saúde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
@@ -456,7 +514,7 @@ h1{font-size:32px;margin:6px 4px 16px}
    CONFIGURAÇÃO GERAL
    ========================================================================== */
 const APP_ID = 'treino-pwa';
-const APP_VERSAO = '2.4.2';
+const APP_VERSAO = '2.5.0';
 const CHAVES = {
   plano: 'treino.plano.v1',
   config: 'treino.config.v1',
@@ -580,7 +638,7 @@ function toast(msg, tipo = '', ms = 2600) {
    DADOS (localStorage com try/catch)
    ========================================================================== */
 const UI = {
-  aba: 'hoje', data: hoje(), dataManual: false, diaId: null,
+  aba: 'inicio', data: hoje(), dataManual: false, diaId: null,
   rascunhos: {},            // valores digitados e ainda não confirmados, por série
   histModo: 'data', histEx: null,
   avisosImport: null, planoInvalido: null, erroGravacao: false,
@@ -793,6 +851,7 @@ function lerJSON(texto) {
 }
 
 function importarPlano(p, saida) {
+  p = ajustarPlano(p);
   const { erros, avisos } = validarPlano(p);
   if (erros.length) return mostrarErros(saida, `O plano não foi importado (${erros.length} problema${erros.length > 1 ? 's' : ''}):`, erros);
   if (S.plano && !confirm(`Substituir o plano atual por "${p.nome}"?\n\nSeus registros são mantidos.`)) return;
@@ -837,17 +896,20 @@ const TREINOS_CURTOS = [
     F('flexora', 'Mesa flexora', 3, [10, 15], [60, 90], 5, ['posterior_coxa']),
     F('panturrilha-em-pe', 'Panturrilha em pé na máquina', 4, [10, 15], [60, 90], 5, ['panturrilha']),
     Object.assign(F('abdominal-chao', 'Abdominal no chão', 3, [15, 25], [60, 90], 0, ['core']), { com_carga: false, incremento_kg: undefined })
-  ] },
-  { id: 'EXP', nome: 'Corpo inteiro expresso', variante: 'Expresso', dia_semana: 'sexta', local: 'academia · ~40 min', exercicios: [
-    { id: 'aquecimento', nome: 'Aquecimento', tipo: 'aquecimento', duracao_min: 5 },
-    F('agachamento-maquina', 'Agachamento na máquina inclinada', 3, [8, 12], [90, 120], 5, ['quadriceps'], ['gluteo']),
-    F('supino-articulado', 'Supino articulado', 3, [8, 12], [90, 120], 5, ['peitoral'], ['triceps', 'deltoide']),
-    F('puxada-alta', 'Puxada alta', 3, [8, 12], [90, 120], 5, ['dorsal'], ['biceps']),
-    F('stiff', 'Stiff', 2, [8, 12], [90, 120], 2.5, ['posterior_coxa', 'gluteo']),
-    F('desenvolvimento', 'Desenvolvimento com halteres', 2, [8, 12], [90, 120], 2, ['deltoide'], ['triceps']),
-    F('panturrilha-em-pe', 'Panturrilha em pé na máquina', 2, [10, 15], [60, 75], 5, ['panturrilha'])
   ] }
 ];
+/* 2.5.0: o Treino B fica só com a corrida e o treino Expresso sai. Vale para o plano salvo,
+   para um plano importado e para um backup restaurado. Os registros antigos não mudam. */
+function ajustarPlano(p) {
+  if (!p || !Array.isArray(p.dias)) return p;
+  let mudou = false;
+  const dias = p.dias.filter(d => { if (d && d.id === 'EXP') { mudou = true; return false; } return true; }).map(d => {
+    const cor = Array.isArray(d?.exercicios) ? d.exercicios.filter(x => x && x.tipo === 'corrida') : [];
+    if (cor.length && cor.length < d.exercicios.length) { mudou = true; return Object.assign({}, d, { exercicios: cor, local: 'rua' }); }
+    return d;
+  });
+  return mudou ? Object.assign({}, p, { dias }) : p;
+}
 const faltamTreinosCurtos = () => !!S.plano && TREINOS_CURTOS.some(t => !diaPorId(t.id));
 function adicionarTreinosCurtos() {
   if (!S.plano) return;
@@ -1034,10 +1096,6 @@ function viewHoje() {
     h('ul', null, UI.avisosImport.map(a => h('li', null, a))),
     h('button', { type: 'button', onclick: () => { UI.avisosImport = null; render(); } }, 'Entendi')));
   if (!S.config.data_inicio && !S.config.inicio_adiado) els.push(cardInicio());
-  const aviso = avisoBackup();
-  if (aviso) els.push(aviso);
-  const avSaude = avisoSaude();
-  if (avSaude) els.push(avSaude);
   const sPela = semanaPelaData(data);
   if (sPela != null && sPela < 1) els.push(h('div', { class: 'aviso info' }, `O plano começa em ${fmtData(S.config.data_inicio)}. Registros antes disso contam como semana 1.`));
   if (sPela != null && sPela > totalSemanas()) els.push(h('div', { class: 'aviso info' }, `As ${totalSemanas()} semanas do plano já passaram; a semana fica travada em ${totalSemanas()}.`));
@@ -2942,6 +3000,114 @@ function viewSaude() {
     ...evSaude(sub)];
 }
 
+
+/* ==========================================================================
+   INÍCIO — 2.5.0: a tela em que o app abre. Próximo treino, a semana, a última noite e os últimos treinos.
+   ========================================================================== */
+function feitoNaData(diaId, data) {
+  return S.registros.some(r => r.data === data && (r.dia === diaId || (r.tipo === 'corrida' && ehDiaCorrida(diaPorId(diaId))))) ||
+    Sessao.finalizadas().some(o => o.data === data && o.dia === diaId);
+}
+function proximoTreino() { // pelo dia da semana do plano; o de hoje só conta se ainda não foi feito
+  const hj = hoje();
+  for (let i = 0; i < 7; i++) {
+    const d = somarDias(hj, i), dw = diaDaSemana(d);
+    const cand = diasDoPlano().filter(x => idxDiaSemana(x.dia_semana) === dw && !feitoNaData(x.id, d));
+    if (cand.length) return { data: d, dia: cand[0], em: i };
+  }
+  return null;
+}
+function abrirTreino(diaId, data = hoje()) { UI.data = data; UI.dataManual = data !== hoje(); UI.diaId = diaId; UI.rolarProximo = true; irPara('hoje'); }
+
+function viewInicio() {
+  const hj = hoje(), [, mes, diaMes] = partes(hj), hr = new Date().getHours();
+  const els = [h('div', { class: 'ini-topo' }, h('div', { class: 'sobre' }, `${cap(NOMES_DIA[diaDaSemana(hj)])}, ${diaMes} de ${NOMES_MES[mes - 1]}`),
+    h('h1', null, hr < 5 ? 'Boa noite' : hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite'))];
+
+  // avisos que pedem ação
+  const avB = avisoBackup(); if (avB) els.push(avB);
+  const avS = avisoSaude(); if (avS) els.push(avS);
+  if (S.intervals?.erro) els.push(h('div', { class: 'aviso warn' }, h('b', null, 'A sincronização com o Intervals.icu está falhando. '),
+    h('button', { type: 'button', onclick: () => { UI.saudeSub = 'dados'; irPara('saude'); } }, 'Ver em Saúde')));
+
+  // próximo treino
+  const and = Sessao.emAndamento();
+  const sem = semanaEm(hj), tot = totalSemanas();
+  if (and) {
+    const d = diaPorId(and.dia);
+    els.push(h('section', { class: 'card hero ini-prox' }, h('div', { class: 'sobre' }, 'Treino em andamento'),
+      h('h2', null, d ? d.nome : 'Treino'), h('p', { class: 'muted' }, `Começou às ${fmtHora(and.inicio)} · ${fmtDuracao(Sessao.decorrido(and))}`),
+      h('button', { type: 'button', class: 'btn-pri btn-bloco', onclick: () => abrirTreino(and.dia, and.data) }, 'Continuar treino')));
+  } else {
+    const p = proximoTreino();
+    const feitosHoje = diasDoPlano().filter(x => feitoNaData(x.id, hj));
+    if (p) {
+      const quando = p.em === 0 ? 'Hoje' : p.em === 1 ? 'Amanhã' : cap(NOMES_DIA[diaDaSemana(p.data)]);
+      const nEx = p.dia.exercicios.filter(x => x.tipo === 'forca' || x.tipo === 'tempo').length;
+      const ult = ultimaExecucao(p.dia.id);
+      els.push(h('section', { class: 'card hero ini-prox' },
+        h('div', { class: 'sobre' }, feitosHoje.length && p.em > 0 ? `Hoje: ${feitosHoje.map(x => x.nome).join(' e ')} feito ✓ · próximo` : `Próximo treino · ${quando}`),
+        h('h2', null, p.dia.nome),
+        h('p', { class: 'muted' }, [ehDiaCorrida(p.dia) ? 'corrida' : `${nEx} exercícios`, p.dia.local, ult && `última vez ${fmtData(ult).slice(0, 5)}`].filter(Boolean).join(' · ')),
+        h('div', { class: 'ini-plano' }, h('span', null, `Semana ${sem} de ${tot}`), h('div', { class: 'tr' }, h('i', { style: `width:${Math.round((sem / tot) * 100)}%` }))),
+        h('button', { type: 'button', class: 'btn-pri btn-bloco', onclick: () => abrirTreino(p.dia.id) }, p.em === 0 ? 'Começar treino' : 'Abrir treino'),
+        h('div', { class: 'ini-outros' }, diasDoPlano().filter(x => x.id !== p.dia.id).map(x =>
+          h('button', { type: 'button', class: 'chip', onclick: () => abrirTreino(x.id) }, x.nome)))));
+    }
+  }
+
+  // a semana
+  const seg = somarDias(hj, -((diaDaSemana(hj) + 6) % 7)), marcas = marcasDoDia();
+  const naSemana = d => d >= seg && d <= somarDias(seg, 6);
+  const acad = new Set(), corridas = S.registros.filter(r => r.tipo === 'corrida' && naSemana(r.data));
+  for (const r of S.registros) if (r.tipo !== 'corrida' && naSemana(r.data)) acad.add(`${r.data}|${r.dia}`);
+  const km = corridas.reduce((a, r) => a + (r.distancia_km || 0), 0);
+  const nPlano = diasDoPlano().filter(x => idxDiaSemana(x.dia_semana) >= 0).length;
+  const feitosSem = diasDoPlano().filter(x => [0, 1, 2, 3, 4, 5, 6].some(i => feitoNaData(x.id, somarDias(seg, i)))).length;
+  els.push(h('section', { class: 'card' }, h('div', { class: 'ini-cab' }, h('h2', null, 'Esta semana'), h('span', { class: 'muted' }, `${feitosSem} de ${nPlano} treinos do plano`)),
+    h('div', { class: 'semana-dias ini-dias' }, [0, 1, 2, 3, 4, 5, 6].map(i => {
+      const d = somarDias(seg, i), dw = diaDaSemana(d), mk = marcas.get(d) || new Set();
+      const prev = diasDoPlano().filter(x => idxDiaSemana(x.dia_semana) === dw);
+      return h('button', { type: 'button', class: 'sd' + (d === hj ? ' hoje' : '') + (prev.length && !mk.size && d < hj ? ' perdeu' : ''),
+        'aria-label': `${NOMES_DIA[dw]}: ${mk.size ? [mk.has('f') ? 'academia' : '', mk.has('c') ? 'corrida' : ''].filter(Boolean).join(' e ') : prev.length ? 'previsto ' + prev.map(x => x.nome).join(', ') : 'livre'}`,
+        onclick: () => { if (mk.size) { UI.histDia = d; UI.calMes = d.slice(0, 7); irPara('historico'); setTimeout(() => document.querySelector(`#main [data-data="${d}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80); } else if (prev.length) abrirTreino(prev[0].id, d); } },
+        h('span', null, NOMES_DIA_CURTO[dw].charAt(0).toUpperCase()), h('em', null, String(partes(d)[2])),
+        h('i', { class: 'pts' }, mk.has('f') && h('b', { class: 'pf' }), mk.has('c') && h('b', { class: 'pc' }), !mk.size && prev.length > 0 && h('b', { class: 'pp' })));
+    })),
+    h('div', { class: 'cr-stats ini-stats' }, evStat('Academia', String(acad.size), '', 'treinos'), evStat('Corrida', fmtKm(km).replace(/,00$/, ''), 'km', `${corridas.length} corrida${corridas.length !== 1 ? 's' : ''}`))));
+
+  // saúde em resumo
+  const nts = Object.entries(S.saude?.noites || {}).sort(([a], [b]) => a.localeCompare(b));
+  if (nts.length) {
+    const [dN, n] = nts[nts.length - 1];
+    const ontem = somarDias(hj, -1), passos = S.saude.dias?.[ontem]?.s;
+    const fc = ehNum(n.f) ? n.f : ehNum(n.rp) ? n.rp : null;
+    els.push(h('button', { type: 'button', class: 'card ini-saude', onclick: () => irPara('saude') },
+      h('div', { class: 'ini-cab' }, h('h2', null, 'Saúde'), h('span', { class: 'muted' }, dN === hj ? 'última noite' : `noite de ${fmtData(dN).slice(0, 5)}`)),
+      h('div', { class: 'ini-saude-l' },
+        h('div', null, h('b', null, fmtHoras(n.t)), h('span', null, 'sono')),
+        ehNum(n.sc) && h('div', null, h('b', null, String(n.sc)), h('span', null, 'pontuação')),
+        fc != null && h('div', null, h('b', null, String(fc)), h('span', null, ehNum(n.f) ? 'FC no sono' : 'FC repouso')),
+        ehNum(passos) && h('div', null, h('b', null, fmtMil(passos)), h('span', null, 'passos ontem')))));
+  }
+
+  // últimos treinos
+  const ultAcad = Sessao.finalizadas().filter(o => !ehDiaCorrida(diaPorId(o.dia)) && S.registros.some(r => r.sessao_id === o.id)).sort((a, b) => b.inicio.localeCompare(a.inicio))[0];
+  const ultCor = S.registros.filter(r => r.tipo === 'corrida').sort((a, b) => (b.data + (b.inicio_relogio || '')).localeCompare(a.data + (a.inicio_relogio || '')))[0];
+  if (ultAcad || ultCor) {
+    const linha = (rot, tit, sub, fn) => h('button', { type: 'button', class: 'ini-ult', onclick: fn },
+      h('span', { class: 'r' }, rot), h('b', null, tit), h('span', { class: 'muted' }, sub));
+    els.push(h('section', { class: 'card' }, h('div', { class: 'ini-cab' }, h('h2', null, 'Últimos treinos'),
+      h('button', { type: 'button', class: 'ini-link', onclick: () => irPara('historico') }, 'Histórico')),
+      ultAcad && (() => { const rs = S.registros.filter(r => r.sessao_id === ultAcad.id && r.tipo !== 'corrida');
+        const vol = rs.reduce((a, r) => a + (ehNum(r.carga_kg) && ehNum(r.reps) ? r.carga_kg * r.reps : 0), 0);
+        return linha(`${cap(NOMES_DIA_CURTO[diaDaSemana(ultAcad.data)])} ${fmtData(ultAcad.data).slice(0, 5)}`, diaPorId(ultAcad.dia)?.nome || 'Academia',
+          [fmtDuracao(duracaoTreino(ultAcad)), `${rs.length} séries`, vol > 0 && `${(vol / 1000).toFixed(1).replace('.', ',')} t`].filter(Boolean).join(' · '), () => abrirRelatorioAcademia(ultAcad)); })(),
+      ultCor && linha(`${cap(NOMES_DIA_CURTO[diaDaSemana(ultCor.data)])} ${fmtData(ultCor.data).slice(0, 5)}`, 'Corrida', textoCorrida(ultCor), () => abrirRelatorioCorrida(ultCor))));
+  }
+  return els;
+}
+
 function viewHistorico() {
   const els = [h('h1', null, 'Histórico'), cardCalendario(true),
     h('div', { class: 'seg' }, [['data', 'Por data'], ['ex', 'Por exercício']].map(([v, t]) =>
@@ -2959,42 +3125,99 @@ function ordemNoDia(diaId) {
   return id => (m.has(id) ? m.get(id) : 999);
 }
 
+/* 2.5.0: Histórico para conferência. Um cartão por data, agrupado por semana; cada treino mostra o resumo
+   (duração, séries, volume, esforço, relógio) e cada exercício numa linha, com as séries resumidas e a
+   diferença de carga para a vez anterior. Toque no exercício para ver e editar as séries. */
+function resumoSeries(rs) {
+  if (rs.every(r => r.duracao_s != null)) return rs.map(r => `${r.duracao_s} s`).join(' · ');
+  const g = [];
+  for (const r of rs) { const k = r.carga_kg ?? null, u = g[g.length - 1]; if (u && u.k === k) u.reps.push(r.reps); else g.push({ k, reps: [r.reps] }); }
+  return g.map(x => (x.k != null ? `${fmtKg(x.k)} kg × ${x.reps.join(', ')}` : `${x.reps.join(', ')} reps`)).join('  ·  ');
+}
+function duracaoTreino(s) {
+  const rel = s?.sessao_relogio;
+  return rel?.duracao_s > 2 * (s.duracao_s || 0) && rel.duracao_s > 300 ? rel.duracao_s : s?.duracao_s;
+}
+function linhaExHist(exId, rs, data) {
+  rs.sort((a, b) => a.serie - b.serie);
+  const maxDe = l => Math.max(-1, ...l.map(r => (ehNum(r.carga_kg) ? r.carga_kg : -1)));
+  const ant = S.registros.filter(r => r.exercicio === exId && r.tipo !== 'corrida' && typeof r.data === 'string' && r.data < data);
+  let delta = null;
+  if (ant.length) {
+    const dAnt = ant.reduce((m, r) => (r.data > m ? r.data : m), '');
+    const a = maxDe(ant.filter(r => r.data === dAnt)), b = maxDe(rs);
+    if (a >= 0 && b >= 0) delta = Math.round((b - a) * 100) / 100;
+  }
+  return h('details', { class: 'hd-ex' },
+    h('summary', null, h('span', { class: 'n' }, nomeExercicio(exId)), h('span', { class: 's' }, resumoSeries(rs)),
+      delta != null && h('em', { class: 'd' + (delta > 0 ? ' up' : delta < 0 ? ' down' : ''), title: 'Carga máxima comparada com a vez anterior' },
+        delta > 0 ? `▲ ${fmtKg(delta)} kg` : delta < 0 ? `▼ ${fmtKg(-delta)} kg` : '= carga')),
+    h('div', { class: 'chips' }, rs.map(r => h('button', { type: 'button', class: 'chip', onclick: () => abrirEdicao(r.id) }, `${r.serie}ª · ${textoSerie(r)}`))));
+}
+function blocoAcadHist(data, diaId, series, sess) {
+  const dia = diaPorId(diaId), ordem = ordemNoDia(diaId);
+  const s = sess.sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio))[0] || null, rel = s?.sessao_relogio;
+  const vol = series.reduce((a, r) => a + (ehNum(r.carga_kg) && ehNum(r.reps) ? r.carga_kg * r.reps : 0), 0);
+  const dur = s ? duracaoTreino(s) : null;
+  const resumo = [dur && fmtDuracao(dur), series.length && `${series.length} séries`, vol > 0 && `${(vol / 1000).toFixed(1).replace('.', ',')} t`].filter(Boolean).join(' · ');
+  const meta = [s && `${fmtHora(s.inicio)}–${fmtHora(s.fim)}`, s?.esforco != null && `esforço ${s.esforco}/10`, s?.dor?.houve && `dor${s.dor.obs ? ': ' + s.dor.obs : ''}`,
+    rel?.fc_media && `FC ${rel.fc_media}${rel.fc_max ? '/' + rel.fc_max : ''}`, rel?.calorias && `${rel.calorias} kcal`].filter(Boolean).join(' · ');
+  const porEx = agrupar(series, r => r.exercicio).sort(([a], [b]) => ordem(a) - ordem(b));
+  return h('div', { class: 'hd-bloco' },
+    h('div', { class: 'hd-tit' }, h('b', null, dia ? dia.nome : 'Treino ' + diaId), h('span', null, resumo)),
+    meta && h('p', { class: 'muted hd-meta' }, meta),
+    s?.obs && h('p', { class: 'muted hd-meta' }, `“${s.obs}”`),
+    porEx.length > 0 && h('div', { class: 'hd-exs' }, porEx.map(([exId, rs]) => linhaExHist(exId, rs, data))),
+    h('div', { class: 'chips hd-acoes' },
+      s && h('button', { type: 'button', class: 'chip', onclick: () => abrirRelatorioAcademia(s) }, 'Relatório'),
+      s && h('button', { type: 'button', class: 'chip', onclick: () => abrirFolhaSessao(s.id) }, 'Editar sessão'),
+      h('button', { type: 'button', class: 'chip', onclick: () => { UI.data = data; UI.dataManual = data !== hoje(); UI.diaId = dia ? diaId : diaPadrao(data); irPara('hoje'); } }, 'Abrir no Treino')));
+}
+function blocoCorridaHist(r) {
+  return h('div', { class: 'hd-bloco' },
+    h('div', { class: 'hd-tit' }, h('b', null, 'Corrida'), h('span', null, textoCorrida(r))),
+    linhaExtrasCorrida(r) && h('p', { class: 'muted hd-meta' }, [fmtHora(r.inicio_relogio) !== '—' && fmtHora(r.inicio_relogio), linhaExtrasCorrida(r)].filter(Boolean).join(' · ')),
+    r.obs && h('p', { class: 'muted hd-meta' }, `“${r.obs}”`),
+    h('div', { class: 'chips hd-acoes' },
+      h('button', { type: 'button', class: 'chip', onclick: () => abrirRelatorioCorrida(r) }, 'Relatório'),
+      h('button', { type: 'button', class: 'chip', onclick: () => abrirCorridaNoDia(r) }, 'Editar')));
+}
 function histPorData() {
   const comSerie = new Set(S.registros.map(r => r.sessao_id).filter(Boolean));
   const sessaoVazia = s => !comSerie.has(s.id) && !s.sessao_relogio && (s.duracao_s ?? 0) < 120 && s.esforco == null && !s.obs;
-  const sessPorChave = new Map(agrupar(Sessao.finalizadas().filter(s => !sessaoVazia(s)), s => `${s.data}|${s.dia}`));
-  const porChave = new Map(agrupar(S.registros, r => `${r.data}|${r.dia}`));
-  for (const k of sessPorChave.keys()) if (!porChave.has(k)) porChave.set(k, []); // sessão sem série também aparece
-  const grupos = [...porChave.entries()]
-    .sort(([a], [b]) => (a.slice(0, 10) === b.slice(0, 10) ? a.localeCompare(b) : b.localeCompare(a)));
-  return grupos.map(([k, regs]) => {
-    const [data, diaId] = k.split('|');
-    const dia = diaPorId(diaId);
-    const ordem = ordemNoDia(diaId);
-    const sess = (sessPorChave.get(k) || []).sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio));
-    const semanas = [...new Set([...regs, ...sess].map(r => r.semana))].join('/');
-    const cors = regs.filter(r => r.tipo === 'corrida'), series = regs.filter(r => r.tipo !== 'corrida');
-    const porEx = agrupar(series, r => r.exercicio).sort(([a], [b]) => ordem(a) - ordem(b));
-    const det = h('details', { class: 'hist-det' }, h('summary', null, `Ver ${series.length} série${series.length !== 1 ? 's' : ''} de ${porEx.length} exercício${porEx.length !== 1 ? 's' : ''}`));
-    if (porEx.length) det.append(...porEx.map(([exId, rs]) => h('div', { class: 'hist-ex' },
-      h('div', { class: 'hist-nome' }, nomeExercicio(exId)),
-      h('div', { class: 'chips' }, rs.sort((a, b) => a.serie - b.serie).map(r =>
-        h('button', { type: 'button', class: 'chip', onclick: () => abrirEdicao(r.id) }, textoSerie(r)))))));
-    if (UI.histAberto === k || (UI.histAberto == null && grupos[0][0] === k)) det.open = true;
-    det.addEventListener('toggle', () => { if (det.open) UI.histAberto = k; });
-    return h('section', { class: 'card hist-dia', 'data-data': data },
-      h('h3', null, `${cap(NOMES_DIA_CURTO[diaDaSemana(data)])}, ${fmtData(data).slice(0, 5)}`, h('small', null, `semana ${semanas}`)),
-      h('p', { class: 'muted' }, `${dia ? dia.nome : 'Dia ' + diaId}${series.length ? ` · ${series.length} série${series.length !== 1 ? 's' : ''}` : ''}${cors.length ? ' · corrida' : ''}`),
-      textoSono(data) && h('p', { class: 'muted' }, textoSono(data)),
-      sess.map(blocoSessaoHist),
-      cors.map(r => h('div', { class: 'hist-ex' }, h('div', { class: 'hist-nome' }, 'Corrida'),
-        h('div', { class: 'chips' }, h('button', { type: 'button', class: 'chip', onclick: () => abrirCorridaNoDia(r) }, textoCorrida(r))),
-        linhaExtrasCorrida(r) && h('p', { class: 'muted' }, linhaExtrasCorrida(r)))),
-      porEx.length > 0 && det,
-      h('button', { type: 'button', class: 'btn-bloco', onclick: () => {
-        UI.data = data; UI.dataManual = data !== hoje(); UI.diaId = dia ? diaId : diaPadrao(data); irPara('hoje');
-      } }, 'Abrir este dia na tela Hoje'));
-  });
+  const sessoes = Sessao.finalizadas().filter(s => !sessaoVazia(s));
+  const filtro = ['academia', 'corrida'].includes(UI.histFiltro) ? UI.histFiltro : 'tudo';
+  const datas = [...new Set([...S.registros.map(r => r.data), ...sessoes.map(s => s.data)])].filter(d => typeof d === 'string' && RE_DATA.test(d)).sort().reverse();
+  const itens = datas.map(data => {
+    const regs = S.registros.filter(r => r.data === data);
+    const cors = regs.filter(r => r.tipo === 'corrida').sort((a, b) => String(a.inicio_relogio || a.registrado_em).localeCompare(String(b.inicio_relogio || b.registrado_em)));
+    const series = regs.filter(r => r.tipo !== 'corrida');
+    const sess = sessoes.filter(s => s.data === data && !(ehDiaCorrida(diaPorId(s.dia)) && cors.length)); // a sessão do dia de corrida repete a corrida
+    const diasAcad = [...new Set([...series.map(r => r.dia), ...sess.map(s => s.dia)])];
+    return { data, regs, cors, series, sess, diasAcad };
+  }).filter(x => (filtro === 'tudo' ? x.cors.length || x.diasAcad.length : filtro === 'academia' ? x.diasAcad.length : x.cors.length));
+  const els = [h('div', { class: 'filtros', role: 'group', 'aria-label': 'Mostrar' }, [['tudo', 'Tudo'], ['academia', 'Academia'], ['corrida', 'Corrida']].map(([v, t]) =>
+    h('button', { type: 'button', class: filtro === v ? 'ativo' : '', 'aria-pressed': String(filtro === v), onclick: () => { UI.histFiltro = v; render(false); } }, t)))];
+  if (!itens.length) { els.push(h('div', { class: 'card muted' }, 'Nada registrado com esse filtro.')); return els; }
+  let semAtual = null;
+  for (const x of itens) {
+    const seg = inicioSemanaDe(x.data);
+    if (seg !== semAtual) {
+      semAtual = seg;
+      const daSemana = itens.filter(y => inicioSemanaDe(y.data) === seg);
+      const nA = daSemana.reduce((a, y) => a + y.diasAcad.length, 0), cs = daSemana.flatMap(y => y.cors);
+      const km = cs.reduce((a, r) => a + (r.distancia_km || 0), 0);
+      els.push(h('div', { class: 'hd-semana' }, h('b', null, `${fmtData(seg).slice(0, 5)} – ${fmtData(somarDias(seg, 6)).slice(0, 5)}`),
+        h('span', null, [filtro !== 'corrida' && nA && `${nA} academia`, filtro !== 'academia' && cs.length && `${cs.length} corrida${cs.length > 1 ? 's' : ''} · ${fmtKm(km)} km`].filter(Boolean).join(' · '))));
+    }
+    const semana = x.regs.find(r => ehInt(r.semana))?.semana ?? x.sess[0]?.semana ?? semanaEm(x.data);
+    els.push(h('section', { class: 'card hd', 'data-data': x.data },
+      h('div', { class: 'hd-cab' }, h('h3', null, `${cap(NOMES_DIA[diaDaSemana(x.data)])}, ${fmtData(x.data).slice(0, 5)}`), h('span', { class: 'muted' }, `semana ${semana}`)),
+      textoSono(x.data) && h('p', { class: 'muted hd-sono' }, textoSono(x.data)),
+      ...(filtro !== 'corrida' ? x.diasAcad.map(d => blocoAcadHist(x.data, d, x.series.filter(r => r.dia === d), x.sess.filter(s => s.dia === d))) : []),
+      ...(filtro !== 'academia' ? x.cors.map(blocoCorridaHist) : [])));
+  }
+  return els;
 }
 
 function blocoSessaoHist(s) {
@@ -3155,7 +3378,7 @@ function importarBackup(b, saida) {
   const nSess = Array.isArray(b.sessoes) ? b.sessoes.length : 0;
   if (!confirm(`Restaurar o backup de ${quando} com ${b.registros.length} registro(s) e ${nSess} sessão(ões)?\n\nIsso SUBSTITUI tudo o que está no app agora (${S.registros.length} registro(s) e ${S.sessoes.length} sessão(ões)).`)) return;
 
-  S.plano = b.plano ?? S.plano;
+  S.plano = ajustarPlano(b.plano ?? S.plano);
   S.config = Object.assign({}, CONFIG_PADRAO, b.config || {});
   if (typeof b.exportado_em === 'string') S.config.ultimo_export = b.exportado_em;
   if (!S.config.criado_em) S.config.criado_em = dataHoraLocal();
@@ -4417,7 +4640,8 @@ function lerUI() {
 }
 function restaurarUI(o) {
   if (!o) return;
-  if (['hoje', 'historico', 'evolucao', 'saude', 'ajustes'].includes(o.aba)) UI.aba = o.aba;
+  // o app abre no Início; só volta para a aba anterior se o Android fechou o app há pouco (até 20 min)
+  if (['inicio', 'hoje', 'historico', 'evolucao', 'saude', 'ajustes'].includes(o.aba) && Date.now() - o.t < 20 * 60 * 1000) UI.aba = o.aba;
   if (o.dataManual && typeof o.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.data)) { UI.data = o.data; UI.dataManual = true; }
   UI.diaId = o.diaId && diaPorId(o.diaId) ? o.diaId : diaPadrao(UI.data);
   if (o.histModo === 'data' || o.histModo === 'ex') UI.histModo = o.histModo;
@@ -4484,6 +4708,7 @@ function render(manterScroll = true) {
   salvarUI();
   let conteudo;
   if (!S.plano) conteudo = viewBoasVindas();
+  else if (UI.aba === 'inicio') conteudo = viewInicio();
   else if (UI.aba === 'historico') conteudo = viewHistorico();
   else if (UI.aba === 'evolucao') conteudo = viewEvolucao();
   else if (UI.aba === 'saude') conteudo = viewSaude();
@@ -4561,6 +4786,7 @@ document.addEventListener('visibilitychange', () => {
   if (S.plano) {
     const v = validarPlano(S.plano);
     if (v.erros.length) { UI.planoInvalido = v.erros; S.plano = null; }
+    else { const aj = ajustarPlano(S.plano); if (aj !== S.plano) { S.plano = aj; salvarPlano(); } }
   }
   UI.diaId = diaPadrao(UI.data);
   const uiSalva = S.plano ? lerUI() : null;
